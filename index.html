@@ -139,6 +139,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 @media(max-width:620px){.ctl .sup{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
+<!-- Google Analytics (same property as the app) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-E35Z1HC4YT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-E35Z1HC4YT");</script>
 </head>
 <body>
 <div class="orb o1"></div><div class="orb o2"></div>
@@ -286,6 +289,23 @@ document.querySelectorAll(".q").forEach(function(q){q.onclick=function(){
 document.querySelectorAll(".card").forEach(function(c){c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
 document.querySelectorAll(".rv").forEach(function(e){io.observe(e)});
+var YM_ID=0; /* Yandex Metrica counter number, if you use it */
+function track(n,p){p=p||{};try{
+ if(window.gtag)gtag("event",n,p);
+ if(window.ym&&YM_ID)ym(YM_ID,"reachGoal",n,p);
+ if(window.plausible)plausible(n,{props:p});
+ if(window.umami&&window.umami.track)window.umami.track(n,p);
+ if(window.posthog)posthog.capture(n,p);
+}catch(e){}}
+function place(a){return a.classList.contains("sticky")?"sticky":a.closest("nav")?"nav":a.closest(".hero")?"hero":a.closest(".lock")?"demo":a.closest("#support")?"support_block":a.closest("#feat")?"features":"other"}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
+ if(a.href.indexOf("t.me/dailylim_bot")>-1)track("open_bot",{place:place(a),lang:L});
+ else if(a.href.indexOf("donatello.to")>-1)track("donate_click",{place:place(a),lang:L})});
+document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.addEventListener("click",function(){track("lang_change",{lang:b.dataset.l})})});
+document.querySelectorAll(".q").forEach(function(q){q.addEventListener("click",function(){track("faq_open",{question:q.textContent.slice(0,60)})})});
+var demoOnce=false;["ev","rg"].forEach(function(i){$(i).addEventListener("input",function(){if(!demoOnce){demoOnce=true;track("demo_used")}})});
+var depth={};addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;if(m<=0)return;var p=h.scrollTop/m*100;[25,50,75,100].forEach(function(d){if(p>=d-1&&!depth[d]){depth[d]=1;track("scroll_depth",{percent:d})}})},{passive:true});
+track("landing_view",{lang:pick()});
 setLang(pick(),false);
 </script>
 </body>
