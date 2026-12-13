@@ -3141,15 +3141,16 @@
   try {
     var v = new URLSearchParams(location.search).get('balance');
     if (!v || !/^\d{1,9}$/.test(v)) return;
+    var scrolled = false;
     function fill() {
       var el = document.getElementById('balanceInput');
-      if (!el || el.value) return;
-      el.value = v;
+      if (!el) return;
+      if (!el.value) el.value = v;
+      if (el.value !== v) return;
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      if (!scrolled) { scrolled = true; try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
     }
-    setTimeout(fill, 1200);
-    setTimeout(fill, 2800);
+    [800, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fill, ms); });
   } catch (e) {}
 })();
 </script>
