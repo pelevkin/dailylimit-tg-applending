@@ -7,10 +7,10 @@
 <link rel="alternate" hreflang="uk" href="https://dailylim.click/uk/">
 <link rel="alternate" hreflang="en" href="https://dailylim.click/en/">
 <link rel="alternate" hreflang="x-default" href="https://dailylim.click/">
-<meta http-equiv="refresh" content="2;url=/en/">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07090f;color:#f4f6fb;font:16px system-ui,-apple-system,sans-serif;text-align:center}a{color:#34d399;margin:0 8px;font-weight:600}</style></head>
 <body><div><h1>💸 Daily Limit</h1><p><a href="/ru/">Русский</a> · <a href="/uk/">Українська</a> · <a href="/en/">English</a></p></div>
-<script>(function(){var L=null;try{L=localStorage.getItem("lang")}catch(e){}
+<script>(function(){try{var w=window.Telegram&&Telegram.WebApp;if(w&&w.initData){location.replace("/app/"+location.search+location.hash);return}}catch(e){}var L=null;try{L=localStorage.getItem("lang")}catch(e){}
 if(!/^(ru|uk|en)$/.test(L||"")){L="en";var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
 for(var i=0;i<ls.length;i++){var n=String(ls[i]).toLowerCase().slice(0,2);if(n==="ua")n="uk";if(/^(ru|uk|en)$/.test(n)){L=n;break}}}
 location.replace("/"+L+"/"+location.search+location.hash)})();</script></body></html>

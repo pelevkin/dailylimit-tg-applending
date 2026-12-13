@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta name="robots" content="noindex,follow">
+  <script src='//libtl.com/sdk.js' data-zone='12323393' data-sdk='show_12323393'></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Калькулятор дневного лимита до зарплаты</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Тема: подстраиваемся под Telegram (цвета, светлая/тёмная схема) */
+    (function () {
+      var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      var root = document.documentElement;
+      function apply() {
+        try {
+          var tp = (tg && tg.themeParams) || {};
+          var dark = tg && tg.colorScheme
+            ? tg.colorScheme === 'dark'
+            : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var distinct = tp.bg_color && tp.secondary_bg_color && String(tp.bg_color).toLowerCase() !== String(tp.secondary_bg_color).toLowerCase();
+          var set = function (k, v) { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k); };
+          set('--card', tp.bg_color);
+          set('--bg', distinct ? tp.secondary_bg_color : null);
+          set('--label', tp.text_color);
+          set('--tint', tp.button_color || tp.link_color);
+          if (tg) {
+            if (tg.setHeaderColor) tg.setHeaderColor(distinct ? 'secondary_bg_color' : 'bg_color');
+            if (tg.setBackgroundColor) tg.setBackgroundColor(distinct ? 'secondary_bg_color' : 'bg_color');
+          }
+        } catch (e) {}
+      }
+      apply();
+      if (tg && tg.onEvent) tg.onEvent('themeChanged', apply);
+      if (window.matchMedia) {
+        try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (!tg) apply(); }); } catch (e) {}
+      }
+    })();
+  </script>
+  <style>
+    /* ===== Дизайн в стиле Apple (iOS): токены ===== */
+    :root {
+      color-scheme: light;
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --label: #000000;
+      --tint: #007AFF;
+      --green: #34C759;  --green-text: #1E7B34;
+      --red: #FF3B30;    --red-text: #D70015;
+      --orange: #FF9500; --orange-text: #A15C00;
+      --seg-bg: rgba(118,118,128,0.12);
+      --seg-on: #FFFFFF;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --card: #1C1C1E;
+      --label: #FFFFFF;
+      --tint: #0A84FF;
+      --green: #30D158;  --green-text: #32D74B;
+      --red: #FF453A;    --red-text: #FF6961;
+      --orange: #FF9F0A; --orange-text: #FFB340;
+      --seg-bg: rgba(118,118,128,0.24);
+      --seg-on: #636366;
+    }
+    :root {
+      --label2: color-mix(in srgb, var(--label) 60%, var(--card));
+      --label3: color-mix(in srgb, var(--label) 40%, var(--card));
+      --fill:   color-mix(in srgb, var(--label) 5%, var(--card));
+      --fill2:  color-mix(in srgb, var(--label) 11%, var(--card));
+      --sep:    color-mix(in srgb, var(--label) 10%, transparent);
+      --sep2:   color-mix(in srgb, var(--label) 22%, transparent);
+      --tint-hover: color-mix(in srgb, var(--tint) 86%, #000);
+      --tint-bg:    color-mix(in srgb, var(--tint) 13%, transparent);
+      --green-bg:   color-mix(in srgb, var(--green) 16%, transparent);
+      --green-bd:   color-mix(in srgb, var(--green) 35%, transparent);
+      --red-bg:     color-mix(in srgb, var(--red) 12%, transparent);
+      --red-bg2:    color-mix(in srgb, var(--red) 22%, transparent);
+      --red-bd:     color-mix(in srgb, var(--red) 35%, transparent);
+      --red-hover:  color-mix(in srgb, var(--red) 85%, #000);
+      --orange-bg:  color-mix(in srgb, var(--orange) 16%, transparent);
+      --orange-bd:  color-mix(in srgb, var(--orange) 40%, transparent);
+      --bar:        color-mix(in srgb, var(--card) 78%, transparent);
+      --hero-a: var(--tint);
+      --hero-b: color-mix(in srgb, var(--tint) 62%, #5E5CE6);
+      --hero-c: #5E5CE6;
+    }
+    @supports not (color: color-mix(in srgb, red, blue)) {
+      :root {
+        --label2: #6C6C70; --label3: #8E8E93; --fill: #F2F2F7; --fill2: #E5E5EA;
+        --sep: rgba(60,60,67,0.12); --sep2: rgba(60,60,67,0.3);
+        --tint-hover: #0062CC; --tint-bg: rgba(0,122,255,0.13);
+        --green-bg: rgba(52,199,89,0.16); --green-bd: rgba(52,199,89,0.35);
+        --red-bg: rgba(255,59,48,0.12); --red-bg2: rgba(255,59,48,0.22); --red-bd: rgba(255,59,48,0.35); --red-hover: #D9302A;
+        --orange-bg: rgba(255,149,0,0.16); --orange-bd: rgba(255,149,0,0.4);
+        --bar: rgba(255,255,255,0.8);
+        --hero-b: #3A6FEA;
+      }
+      :root[data-theme="dark"] {
+        --label2: #AEAEB2; --label3: #8E8E93; --fill: #2C2C2E; --fill2: #3A3A3C;
+        --sep: rgba(255,255,255,0.12); --sep2: rgba(255,255,255,0.28); --bar: rgba(28,28,30,0.8);
+      }
+    }
+
+    /* ===== Основа ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--label);
+      letter-spacing: -0.011em;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (max-width: 639px) { #journalTableWrapper { display: none !important; } }
+    @media (min-width: 640px) { #journalCards { display: none !important; } }
+    .table-scroll::-webkit-scrollbar { height: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: var(--sep2); border-radius: 9999px; }
+
+    /* ===== Каркас ===== */
+    .app { max-width: 760px; margin: 0 auto; padding: 6px 16px calc(132px + env(safe-area-inset-bottom, 0px)); }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bar);
+      -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .topbar-in { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .appicon { width: 36px; height: 36px; border-radius: 11px; background: var(--tint); color: #fff; display: grid; place-items: center; flex: none; }
+    .apptitle { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+    .cap { font-size: 12px; color: var(--label2); }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; flex: none;
+      background: var(--tint-bg); color: var(--tint); font-size: 13px; font-weight: 600;
+    }
+    .ttl { font-size: 34px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; margin: 14px 2px 6px; }
+    .sub { font-size: 14px; color: var(--label2); margin: 0 2px; }
+    .glabel { font-size: 12.5px; font-weight: 500; color: var(--label2); text-transform: uppercase; letter-spacing: 0.03em; margin: 22px 16px 7px; }
+
+    /* ===== Сегмент (Общий / Мой / Партнёр) ===== */
+    #viewModeSwitcher { margin-top: 12px; width: 100%; }
+    #viewModeSwitcher .view-mode-btn { flex: 1 1 0 !important; min-height: 34px; border-radius: 9px; font-size: 13px; }
+
+    /* ===== Главный экран ===== */
+    .hero { position: relative; isolation: isolate; text-align: center; padding: 22px 4px 8px; }
+    .hero::before {
+      content: ""; position: absolute; inset: -6px -24px auto; height: 300px; z-index: -1; pointer-events: none;
+      background: radial-gradient(56% 62% at 50% 38%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 72%);
+    }
+    .chip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: var(--fill2); font-size: 12px; font-weight: 500; color: var(--label2); }
+    .chip:empty { display: none; }
+    #dailyLimitHeadline { font-size: 15px; font-weight: 500; color: var(--label2); margin-top: 14px; }
+    #dailyLimitValue { display: block; font-size: clamp(60px, 19vw, 96px); font-weight: 700; letter-spacing: -0.05em; line-height: 1.02; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    #dailyLimitExact { display: block; font-size: 13px; color: var(--label3); margin-top: 2px; }
+    #dailyLimitAdvice { font-size: 14px; line-height: 1.45; color: var(--label2); margin: 12px auto 0; max-width: 460px; }
+    .status { display: block; text-align: left; border-radius: 16px; padding: 12px 16px; font-size: 13.5px; line-height: 1.4; font-weight: 600; margin-top: 14px; }
+    .status[data-kind="ok"]   { background: var(--green-bg);  color: var(--green-text); }
+    .status[data-kind="warn"] { background: var(--orange-bg); color: var(--orange-text); }
+    .status[data-kind="info"] { background: var(--fill2);     color: var(--label2); }
+
+    .tile { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; }
+    .tile .k { font-size: 12.5px; color: var(--label2); }
+    .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tile .n { font-size: 11.5px; color: var(--label3); margin-top: 2px; }
+    .ring { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--tint); background: var(--tint-bg); flex: none; }
+
+    .group { background: var(--card); border-radius: 20px; overflow: hidden; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; min-height: 52px; font-size: 16px; width: 100%; text-align: left; }
+    .row + .row { border-top: 0.5px solid var(--sep); }
+    .row .lbl { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--label); }
+    .row .val { color: var(--label2); font-variant-numeric: tabular-nums; text-align: right; }
+    .row-ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 16px; flex: none; }
+    .row.danger .lbl { color: var(--red-text); }
+    .chev { width: 16px; height: 16px; color: var(--label3); flex: none; }
+    .row input[type="date"], .row input[type="number"], .row select {
+      background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important;
+      text-align: right; color: var(--tint) !important; font-size: 16px !important; font-weight: 500; padding: 0 !important; width: auto; max-width: 60%;
+    }
+    .row select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+
+    /* ===== Журнал ===== */
+    .monthnav { display: flex; align-items: center; justify-content: space-between; background: var(--card); border-radius: 16px; padding: 4px; margin-top: 14px; }
+    .monthnav button { width: 44px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--tint); }
+    .monthnav button:disabled { opacity: 0.28; }
+    .monthnav span { font-size: 16px; font-weight: 600; }
+    #journalSummary { background: var(--card) !important; border: 0 !important; border-radius: 20px !important; margin-top: 14px; }
+    #emptyJournalState { background: var(--card) !important; border-radius: 20px !important; margin-top: 14px; }
+    #journalCards { margin-top: 14px; }
+    #journalTableWrapper { background: var(--card); border-radius: 20px; margin-top: 14px; padding: 6px 10px; }
+
+    /* ===== Поля ввода (лист «Добавить остаток») ===== */
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--label2); margin: 0 4px 6px; }
+    .field input[type="text"], .field input[type="number"], .field input[type="date"] {
+      width: 100%; background: var(--fill) !important; color: var(--label) !important;
+      border: 1.5px solid transparent !important; border-radius: 14px; min-height: 50px; padding: 0 14px;
+      font-size: 17px !important; transition: border-color .15s, box-shadow .15s;
+    }
+    .field input::placeholder { color: var(--label3); }
+    .field input:focus { outline: none; border-color: var(--tint) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint) 18%, transparent); }
+    .btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border-radius: 16px; background: var(--tint); color: #fff; font-size: 17px; font-weight: 600; }
+    .btn-primary:hover { background: var(--tint-hover); }
+    .btn-round { width: 50px; min-height: 50px; border-radius: 14px; background: var(--fill2); color: var(--label); display: grid; place-items: center; flex: none; }
+
+    /* ===== Листы и окна ===== */
+    .sheet-overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.42); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+    .sheet-overlay.flex { display: flex; }
+    .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 640px) { .sheet-overlay { align-items: center; } .sheet { border-radius: 28px; padding-bottom: 24px; } }
+    .grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--sep2); margin: 0 auto 14px; }
+    @keyframes sheetUp { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sheet, .sheet-panel { animation: sheetUp .28s cubic-bezier(.2,.8,.2,1); }
+
+    /* ===== Плавающая панель вкладок ===== */
+    .tabbar {
+      position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      width: min(calc(100vw - 24px), 440px); height: 66px; padding: 0 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      background: var(--bar); border: 0.5px solid var(--sep); border-radius: 33px;
+      -webkit-backdrop-filter: saturate(180%) blur(26px); backdrop-filter: saturate(180%) blur(26px);
+      box-shadow: 0 10px 34px rgba(0,0,0,0.16);
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; margin: 0 2px; border-radius: 27px; font-size: 10.5px; font-weight: 600; color: var(--label2); }
+    .tab svg { width: 24px; height: 24px; }
+    .tab.active { color: var(--tint); background: var(--tint-bg); }
+    .tab-add { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; background: var(--tint); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 20px color-mix(in srgb, var(--tint) 45%, transparent); }
+    .tab-add svg { width: 26px; height: 26px; }
+
+    #toastContainer { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); z-index: 70; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
+
+    /* ===== Общие перекрытия утилит ===== */
+    html body .rounded-3xl { border-radius: 22px; }
+    html body .rounded-2xl { border-radius: 16px; }
+    html body .rounded-xl  { border-radius: 12px; }
+    html body .rounded-lg  { border-radius: 9px; }
+    html body .shadow-sm   { box-shadow: none; }
+    html body .shadow-xl   { box-shadow: 0 24px 64px rgba(0,0,0,0.28); }
+    html body select { color: var(--label); }
+    html body select option { background: var(--card); color: var(--label); }
+    html body button, html body a[id] { transition: transform .12s ease, background-color .15s ease, opacity .15s ease; }
+    html body button:active, html body a[id]:active { transform: scale(0.97); }
+    html body .tabbar .tab:active { transform: scale(0.94); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* ===== Карточка поддержки ===== */
+    .donate {
+      position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+      border-radius: 22px; overflow: hidden; color: #fff;
+      background: linear-gradient(120deg, #FF9F0A 0%, #FF5E3A 55%, #FF2D77 100%);
+      box-shadow: 0 14px 32px rgba(255, 94, 58, 0.34);
+    }
+    .donate::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.38) 50%, transparent 70%);
+      animation: shimmer 4.6s ease-in-out infinite;
+    }
+    .donate-emoji { font-size: 36px; line-height: 1; display: inline-block; animation: bob 3s ease-in-out infinite; }
+    .donate-t { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .donate-s { font-size: 12.5px; opacity: 0.92; }
+    .donate-go { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 18px; background: rgba(255,255,255,0.25); animation: heartbeat 2.4s ease-in-out infinite; }
+
+    /* ===== Анимации ===== */
+    @keyframes viewIn   { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes rise     { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn    { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+    @keyframes breathe  { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.07); } }
+    @keyframes bob      { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+    @keyframes shimmer  { 0% { transform: translateX(-130%); } 55%, 100% { transform: translateX(130%); } }
+    @keyframes heartbeat{ 0%, 100% { transform: scale(1); } 14% { transform: scale(1.18); } 28% { transform: scale(1); } 42% { transform: scale(1.12); } 70% { transform: scale(1); } }
+    @keyframes draw     { to { stroke-dashoffset: 0; } }
+    @keyframes tabPop   { 0% { transform: scale(0.8); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    @keyframes statusIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+    .view-enter > * { animation: rise .52s cubic-bezier(.2,.8,.2,1) both; }
+    .view-enter > *:nth-child(2) { animation-delay: .05s; }
+    .view-enter > *:nth-child(3) { animation-delay: .10s; }
+    .view-enter > *:nth-child(4) { animation-delay: .15s; }
+    .view-enter > *:nth-child(5) { animation-delay: .20s; }
+    .view-enter > *:nth-child(6) { animation-delay: .25s; }
+    .view-enter > *:nth-child(7) { animation-delay: .30s; }
+    .view-enter > *:nth-child(8) { animation-delay: .35s; }
+    .view-enter > *:nth-child(n+9) { animation-delay: .40s; }
+    .view-enter #journalCards > div { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+    .view-enter #journalCards > div:nth-child(2) { animation-delay: .05s; }
+    .view-enter #journalCards > div:nth-child(3) { animation-delay: .10s; }
+    .view-enter #journalCards > div:nth-child(4) { animation-delay: .15s; }
+    .view-enter #journalCards > div:nth-child(n+5) { animation-delay: .20s; }
+    .view-enter #journalTableBody tr { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+    .view-enter #journalTableBody tr:nth-child(2) { animation-delay: .05s; }
+    .view-enter #journalTableBody tr:nth-child(3) { animation-delay: .10s; }
+    .view-enter #journalTableBody tr:nth-child(n+4) { animation-delay: .15s; }
+    .view-enter #anTips > li { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+    .view-enter #anTips > li:nth-child(2) { animation-delay: .12s; }
+    .view-enter #anTips > li:nth-child(3) { animation-delay: .19s; }
+    .view-enter #anTips > li:nth-child(4) { animation-delay: .26s; }
+    .view-enter #anTips > li:nth-child(n+5) { animation-delay: .33s; }
+
+    .hero::before { animation: breathe 6s ease-in-out infinite; }
+    .status:not(.hidden) { animation: statusIn .45s cubic-bezier(.2,.8,.2,1) both; }
+    .tab.active svg { animation: tabPop .42s cubic-bezier(.2,.9,.3,1.3); }
+    .tab-add { transition: transform .2s cubic-bezier(.2,.9,.3,1.3), box-shadow .2s; }
+    .tab-add:active { transform: scale(0.9) rotate(90deg) !important; }
+    .chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s cubic-bezier(.4,0,.2,1) .1s forwards; }
+    .chart-dot  { opacity: 0; animation: fadeIn .4s ease 1s forwards; }
+    .chart-proj { opacity: 0; animation: fadeIn .6s ease 1.05s forwards; }
+    #savedModal, #criticalModal, #confirmModal, #shareModal, #entrySheetModal { animation: fadeIn .22s ease; }
+    #savedModal > div, #criticalModal > div, #confirmModal > div { animation: popIn .3s cubic-bezier(.2,.9,.3,1.2); }
+    #syncStatusDot { animation: breathe 2.4s ease-in-out infinite; }
+
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ===== ВЕРХНЯЯ ПАНЕЛЬ ===== -->
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="appicon">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.8l.9.6c1.2.8 3.1.8 4.2 0 1.3-.9 1.3-2.4 0-3.3-.6-.4-1.4-.6-2.1-.6s-1.5-.2-2.1-.6c-1.3-.9-1.3-2.4 0-3.3 1.1-.8 3-.8 4.2 0l.9.6M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 data-i18n="appTitle" class="apptitle truncate">Дневной лимит до ЗП</h1>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[color:var(--orange-bg)] text-[color:var(--orange-text)]">
+              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-[color:var(--orange)]"></span>
+              <span id="syncStatusText">...</span>
+            </span>
+          </div>
+          <p id="tgUserDisplay" class="cap truncate">...</p>
+        </div>
+      </div>
+      <button id="btnOpenShare" type="button" class="pill-btn">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zM21 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></svg>
+        <span data-i18n="btnSharePartner">Для двоих</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="toastContainer"></div>
+
+  <main class="app">
+
+    <!-- ================= СЕГОДНЯ ================= -->
+    <section data-view="today">
+      <div id="firebaseErrorBanner" class="hidden rounded-2xl bg-[color:var(--red-bg)] border border-[color:var(--red-bd)] px-4 py-3 text-xs text-[color:var(--red-text)] mt-3">
+        <strong data-i18n="cloudErrorPrefix">Ошибка синхронизации с облаком:</strong> <span id="firebaseErrorText">—</span>
+      </div>
+
+      <h2 data-i18n="tabToday" class="ttl">Сегодня</h2>
+
+      <div id="viewModeSwitcher" class="hidden bg-[color:var(--seg-bg)] rounded-xl p-1 gap-1">
+        <button type="button" data-view-mode="shared" class="view-mode-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-[color:var(--seg-on)] text-[color:var(--label)] shadow-sm"><span data-i18n="tabShared">Общий</span></button>
+        <button type="button" data-view-mode="mine" class="view-mode-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-[color:var(--label2)]"><span data-i18n="tabMine">Мой</span></button>
+        <button type="button" data-view-mode="partner" class="view-mode-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-[color:var(--label2)]"><span data-i18n="tabPartner">Партнёр</span></button>
+      </div>
+
+      <div class="hero">
+        <span id="heroSubtitle" class="chip"></span>
+        <p id="dailyLimitHeadline"></p>
+        <span id="dailyLimitValue" class="tabular-nums">0 ₴</span>
+        <span id="dailyLimitExact" class="tabular-nums"></span>
+        <p id="dailyLimitAdvice"></p>
+        <p id="forecastLine" class="status hidden" data-kind="info"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-5">
+        <div class="tile">
+          <p data-i18n="availableSpendLabel" class="k">Доступно на повседневные траты</p>
+          <p id="availableSpendValue" class="v">0 ₴</p>
+          <p id="reserveBreakdownText" class="n tabular-nums"></p>
+        </div>
+        <div class="tile">
+          <div class="flex items-start justify-between gap-2">
+            <p data-i18n="daysLeftLabel" class="k">Ближайшая выплата</p>
+            <span id="daysBadgeNumber" class="ring">0</span>
+          </div>
+          <p id="daysLeftValue" class="v">0 дн.</p>
+          <p id="paydayDateLabel" class="n"></p>
+        </div>
+      </div>
+
+      <section id="pairBreakdownCard" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+        <div class="tile">
+          <span data-i18n="cardMyContributionTitle" class="k block uppercase tracking-wider text-[11px]">Мой личный вклад</span>
+          <p id="cardMyName" class="text-[17px] font-semibold truncate mt-1">@user</p>
+          <p id="cardMyDetails" class="n tabular-nums"></p>
+          <div class="flex items-baseline justify-between mt-3">
+            <span data-i18n="cardLimitPerDayLabel" class="k">Лимит / дн.</span>
+            <span id="cardMyDailyLimit" class="text-[20px] font-bold tabular-nums">0 ₴</span>
+          </div>
+        </div>
+        <div class="tile">
+          <span data-i18n="cardPartnerContributionTitle" class="k block uppercase tracking-wider text-[11px]" style="color:var(--tint)">Вклад партнёра</span>
+          <p id="cardPartnerName" class="text-[17px] font-semibold truncate mt-1"></p>
+          <p id="cardPartnerDetails" class="n tabular-nums"></p>
+          <div class="flex items-baseline justify-between mt-3">
+            <span data-i18n="cardLimitPerDayLabel" class="k">Лимит / дн.</span>
+            <span id="cardPartnerDailyLimit" class="text-[20px] font-bold tabular-nums" style="color:var(--tint)">0 ₴</span>
+          </div>
+        </div>
+      </section>
+
+      <p data-i18n="cycleSettingsTitle" class="glabel" style="margin-top:26px">Мой цикл до зарплаты</p>
+      <div class="group">
+        <label for="paydayInput" class="row">
+          <span class="lbl"><span class="row-ico" style="background:var(--green)">📅</span><span data-i18n="paydayInputLabel">Дата моей следующей зарплаты</span></span>
+          <input id="paydayInput" type="date" />
+        </label>
+        <label for="reserveInput" class="row">
+          <span class="lbl"><span class="row-ico" style="background:var(--orange)">🛟</span><span data-i18n="reserveInputLabel">Мой резерв на обязательные платежи</span></span>
+          <span class="inline-flex items-center gap-1" style="color:var(--tint)">
+            <input id="reserveInput" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" style="width:96px" class="tabular-nums" />
+            <span class="currency-suffix text-[15px]">₴</span>
+          </span>
+        </label>
+        <div class="row">
+          <span data-i18n="summaryLastBalanceLabel" class="lbl">Мой последний остаток</span>
+          <span id="summaryLastBalance" class="val">0 ₴</span>
+        </div>
+        <div class="row">
+          <span data-i18n="summaryEntriesCountLabel" class="lbl">Моих записей</span>
+          <span id="summaryEntriesCount" class="val">0 дн.</span>
+        </div>
+      </div>
+      <p data-i18n="reserveHint" class="cap mt-2 px-4">Аренда, коммуналка, связь — вычитается из вашего остатка.</p>
+
+
+      <a id="btnDonate" href="https://donatello.to/daily_limit" target="_blank" rel="noopener noreferrer" class="donate mt-6">
+        <span class="donate-emoji">☕</span>
+        <span class="min-w-0 flex-1">
+          <span data-i18n="donateBtn" class="donate-t block truncate">Поддержать приложение</span>
+          <span data-i18n="donateHint" class="donate-s block truncate">Донат на развитие Daily Limit</span>
+        </span>
+        <span class="donate-go" aria-hidden="true">♥</span>
+      </a>
+    </section>
+
+    <!-- ================= ЖУРНАЛ ================= -->
+    <section data-view="journal" class="hidden">
+      <h2 id="journalTitle" class="ttl"></h2>
+      <p id="journalSubtitle" class="sub"></p>
+
+      <div class="monthnav">
+        <button id="journalPrevMonth" type="button" aria-label="Previous month">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+        </button>
+        <span id="journalMonthLabel" class="tabular-nums">—</span>
+        <button id="journalNextMonth" type="button" aria-label="Next month">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+
+      <div id="journalSummary" class="hidden mb-4 rounded-2xl border border-[color:var(--sep)] bg-[color:var(--fill)] p-3.5">
+        <p id="journalSummaryTitle" class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--label2)] mb-2">Итоги месяца</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-[color:var(--card)] border border-[color:var(--sep)] px-2 py-2">
+            <p id="sumSpentLabel" class="text-[10px] text-[color:var(--label2)]">Потрачено</p>
+            <p id="sumSpentValue" class="text-sm font-extrabold text-[color:var(--red-text)] tabular-nums mt-0.5">—</p>
+          </div>
+          <div class="rounded-xl bg-[color:var(--card)] border border-[color:var(--sep)] px-2 py-2">
+            <p id="sumIncomeLabel" class="text-[10px] text-[color:var(--label2)]">Пополнения</p>
+            <p id="sumIncomeValue" class="text-sm font-extrabold text-[color:var(--label)] tabular-nums mt-0.5">—</p>
+          </div>
+          <div class="rounded-xl bg-[color:var(--card)] border border-[color:var(--sep)] px-2 py-2">
+            <p id="sumBiggestLabel" class="text-[10px] text-[color:var(--label2)]">Самая большая трата</p>
+            <p id="sumBiggestValue" class="text-sm font-extrabold text-[color:var(--tint)] tabular-nums mt-0.5">—</p>
+            <p id="sumBiggestDate" class="text-[10px] text-[color:var(--label3)] tabular-nums"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="emptyJournalState" class="hidden rounded-2xl border border-dashed border-[color:var(--sep2)] bg-[color:var(--fill)] py-12 px-4 text-center">
+        <p data-i18n="emptyJournalTitle" class="text-sm font-semibold text-[color:var(--label)]">Записей пока нет</p>
+        <p data-i18n="emptyJournalDesc" class="text-xs text-[color:var(--label2)] mt-1 max-w-md mx-auto">Введите остаток на конец дня в форме выше — расчёт обновится автоматически.</p>
+      </div>
+
+      <div id="journalCards" class="space-y-2.5"></div>
+
+      <div id="journalTableWrapper" class="table-scroll overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-[color:var(--sep)] text-[11px] font-semibold uppercase tracking-wider text-[color:var(--label2)]">
+              <th data-i18n="colDate" class="py-3 px-3">Дата</th>
+              <th data-i18n="colBalance" class="py-3 px-3 text-right">Остаток</th>
+              <th data-i18n="colDelta" class="py-3 px-3 text-right">Изменение</th>
+              <th data-i18n="colNextLimit" class="py-3 px-3 text-right">Лимит на завтра</th>
+              <th data-i18n="colAuthor" class="py-3 px-3">Участник</th>
+              <th data-i18n="colNote" class="py-3 px-3">Заметка</th>
+              <th data-i18n="colAction" class="py-3 px-3 text-right">Действие</th>
+            </tr>
+          </thead>
+          <tbody id="journalTableBody" class="divide-y divide-[color:var(--sep)] text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= АНАЛИТИКА ================= -->
+    <section data-view="analytics" class="hidden">
+      <h2 data-i18n="analyticsTitle" class="ttl">Аналитика и советы</h2>
+      <p id="analyticsScope" class="sub"></p>
+
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div class="tile"><p data-i18n="analyticsPace" class="k">Темп трат</p><p id="anPace" class="v" style="color:var(--red-text)">—</p></div>
+        <div class="tile"><p data-i18n="analyticsLimit" class="k">Лимит на день</p><p id="anLimit" class="v" style="color:var(--tint)">—</p></div>
+        <div class="tile"><p data-i18n="analyticsMonthSpent" class="k">Потрачено в этом месяце</p><p id="anMonthSpent" class="v">—</p></div>
+        <div class="tile"><p data-i18n="analyticsDaysLeft" class="k">До зарплаты</p><p id="anDaysLeft" class="v">—</p></div>
+      </div>
+
+      <div class="tile mt-3">
+        <p data-i18n="analyticsChartTitle" class="k font-semibold uppercase tracking-wider text-[11px] mb-1">Остаток и прогноз</p>
+        <div id="anChart"></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] mt-1" style="color:var(--label2)">
+          <span class="inline-flex items-center gap-1"><i class="inline-block w-4 h-0.5 bg-[color:var(--tint)]"></i><span data-i18n="legendBalance">Остаток</span></span>
+          <span class="inline-flex items-center gap-1"><i class="inline-block w-4 border-t-2 border-dashed border-[color:var(--green)]"></i><span data-i18n="legendForecast">Прогноз</span></span>
+          <span class="inline-flex items-center gap-1"><i class="inline-block w-4 border-t-2 border-dashed border-[color:var(--sep2)]"></i><span data-i18n="legendReserve">Резерв</span></span>
+        </div>
+      </div>
+
+      <p data-i18n="analyticsTipsTitle" class="glabel">Советы</p>
+      <ul id="anTips" class="space-y-2"></ul>
+      <p data-i18n="analyticsDisclaimer" class="cap mt-4 px-2" style="color:var(--label3)">Это подсказки на основе ваших записей, а не финансовая консультация.</p>
+    </section>
+
+    <!-- ================= ЕЩЁ ================= -->
+    <section data-view="more" class="hidden">
+      <h2 data-i18n="tabMore" class="ttl">Ещё</h2>
+
+      <p data-i18n="groupApp" class="glabel">Приложение</p>
+      <div class="group">
+        <label for="headerLangSelect" class="row">
+          <span class="lbl"><span class="row-ico" style="background:#5E5CE6">🌐</span><span data-i18n="labelLanguage">Язык</span></span>
+          <select id="headerLangSelect">
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label for="headerCurrencySelect" class="row">
+          <span class="lbl"><span class="row-ico" style="background:var(--green)">💱</span><span data-i18n="labelCurrency">Валюта</span></span>
+          <select id="headerCurrencySelect">
+            <option value="UAH">₴ 🇺🇦</option>
+            <option value="USD">$ 🇺🇸</option>
+            <option value="EUR">€ 🇪🇺</option>
+            <option value="PLN">zł 🇵🇱</option>
+            <option value="GBP">Kč 🇨🇿</option>
+            <option value="RUB">₽ 🧟</option>
+          </select>
+        </label>
+      </div>
+
+      <p data-i18n="groupTogether" class="glabel">Совместный бюджет</p>
+      <div class="group">
+        <button type="button" class="row" data-proxy-click="btnOpenShare">
+          <span class="lbl"><span class="row-ico" style="background:var(--tint)">👥</span><span data-i18n="btnSharePartner">Для двоих</span></span>
+          <svg class="chev" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+
+      <p data-i18n="groupAbout" class="glabel">О приложении</p>
+      <div class="group">
+        <a id="btnDeveloperLink" href="https://t.me/pelevkin" target="_blank" rel="noopener noreferrer" class="row">
+          <span class="lbl"><span class="row-ico" style="background:#2AABEE">✈️</span><span data-i18n="btnDeveloper">Разработчик</span></span>
+          <svg class="chev" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </a>
+        <button id="btnClearAll" type="button" class="row danger">
+          <span class="lbl"><span class="row-ico" style="background:var(--red)">🗑</span><span data-i18n="btnClearAll">Сброс</span></span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== ПЛАВАЮЩАЯ ПАНЕЛЬ ВКЛАДОК ===== -->
+  <nav class="tabbar" aria-label="Navigation">
+    <button type="button" class="tab active" data-tab="today">
+      <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>
+      <span data-i18n="tabToday">Сегодня</span>
+    </button>
+    <button type="button" class="tab" data-tab="journal">
+      <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+      <span data-i18n="tabJournal">Журнал</span>
+    </button>
+    <button id="btnAddEntry" type="button" class="tab-add" aria-label="+">
+      <svg fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" /></svg>
+    </button>
+    <button type="button" class="tab" data-tab="analytics">
+      <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+      <span data-i18n="tabAnalytics">Аналитика</span>
+    </button>
+    <button type="button" class="tab" data-tab="more">
+      <svg fill="currentColor" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
+      <span data-i18n="tabMore">Ещё</span>
+    </button>
+  </nav>
+
+  <!-- ===== ЛИСТ: ДОБАВИТЬ ОСТАТОК ===== -->
+  <div id="entrySheetModal" class="sheet-overlay hidden">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <h2 data-i18n="eveningEntryTitle" class="text-[22px] font-bold tracking-tight">Мой вечерний ввод остатка</h2>
+          <p data-i18n="eveningEntrySubtitle" class="cap mt-0.5">Впишите остаток по своим счетам — общий лимит пересчитается сам</p>
+        </div>
+        <button id="btnCloseEntrySheet" type="button" aria-label="Close" class="btn-round" style="width:34px;min-height:34px;border-radius:50%;color:var(--label2)">✕</button>
+      </div>
+      <span id="authorBadge" class="chip mb-4">@user</span>
+
+      <form id="entryForm" class="space-y-4 field" novalidate>
+        <div>
+          <label for="balanceInput" data-i18n="balanceInputLabel">Мой остаток на конец дня *</label>
+          <div class="flex items-stretch gap-2">
+            <div class="relative flex-1 min-w-0">
+              <input id="balanceInput" type="number" inputmode="decimal" step="0.01" min="0" data-i18n-placeholder="balancePlaceholder" placeholder="Например, 13400" required class="pr-10 font-semibold tabular-nums" />
+              <span class="currency-suffix absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-medium" style="color:var(--label2)">₴</span>
+            </div>
+            <button id="btnDismissKeyboard" type="button" aria-label="Готово" class="btn-round">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="dateInput" data-i18n="dateInputLabel">Дата записи</label>
+          <input id="dateInput" type="date" required />
+          <p id="existingDateHint" data-i18n="existingDateDefaultHint" class="cap mt-2 px-1">Если на эту дату уже есть запись, она будет обновлена.</p>
+        </div>
+        <div>
+          <label for="noteInput" data-i18n="noteInputLabel">Заметка / источник</label>
+          <input id="noteInput" type="text" maxlength="120" data-i18n-placeholder="notePlaceholder" placeholder="Например: ЗП работа 1, Продукты, Моя карта" />
+        </div>
+        <div class="flex items-center justify-between rounded-2xl px-4 py-3 text-sm" style="background:var(--fill)">
+          <span data-i18n="previewDeltaLabel" style="color:var(--label2)">Ожидаемое изменение к предыдущему дню:</span>
+          <span id="previewDeltaValue" class="font-semibold text-[color:var(--label)] tabular-nums">—</span>
+        </div>
+        <button type="submit" class="btn-primary cursor-pointer">
+          <span data-i18n="saveBalanceBtn">Сохранить мой остаток</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- МОДАЛЬНОЕ ОКНО: УВЕДОМЛЕНИЕ О СОХРАНЕНИИ -->
+  <div id="savedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[color:rgba(0,0,0,0.42)] backdrop-blur-[2px] p-4">
+    <div class="bg-[color:var(--card)] rounded-3xl border border-[color:var(--sep)] shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-[color:var(--green-bg)] text-[color:var(--green-text)] flex items-center justify-center mx-auto text-2xl font-extrabold">
+        ✓
+      </div>
+      <div class="space-y-1">
+        <h2 id="savedModalTitle" class="text-lg font-bold text-[color:var(--label)]"></h2>
+        <p id="savedModalMessage" class="text-sm text-[color:var(--label2)] tabular-nums"></p>
+      </div>
+      <button
+        id="okSavedModalBtn"
+        type="button"
+        data-i18n="okBtn"
+        class="w-full py-2.5 px-5 rounded-xl bg-[color:var(--tint)] hover:bg-[color:var(--tint-hover)] text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+      >
+        Окей
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДЛЯ ДВОИХ -->
+  <div id="criticalModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-[color:rgba(0,0,0,0.5)] backdrop-blur-[2px] p-4">
+    <div class="bg-[color:var(--card)] rounded-3xl border border-[color:var(--orange-bd)] shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-[color:var(--orange-bg)] text-[color:var(--orange-text)] flex items-center justify-center mx-auto text-2xl">⚠️</div>
+      <div class="space-y-1.5">
+        <h2 id="criticalTitle" class="text-lg font-bold text-[color:var(--label)]"></h2>
+        <p id="criticalText" class="text-sm text-[color:var(--label2)] leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="criticalLaterBtn" type="button" class="py-2.5 px-3 rounded-xl border border-[color:var(--sep)] text-sm font-semibold text-[color:var(--label)] hover:bg-[color:var(--fill)] transition cursor-pointer"></button>
+        <button id="criticalOpenBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[color:var(--tint)] hover:bg-[color:var(--tint-hover)] text-white font-semibold text-sm shadow-sm transition cursor-pointer"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[color:rgba(0,0,0,0.42)] backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="sheet-panel bg-[color:var(--card)] rounded-t-[28px] rounded-b-none sm:rounded-3xl shadow-xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 pb-8 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 data-i18n="shareModalTitle" class="text-base sm:text-lg font-bold text-[color:var(--label)]">Совместный бюджет для двоих</h2>
+          <p data-i18n="shareModalSubtitle" class="text-xs text-[color:var(--label2)] mt-0.5">
+            У каждого свой остаток и цикл до ЗП, а сверху считается общий лимит
+          </p>
+        </div>
+        <button id="closeShareModalBtn" type="button" class="p-1.5 rounded-xl text-[color:var(--label2)] hover:bg-[color:var(--fill)] cursor-pointer">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-[color:var(--fill)] border border-[color:var(--sep)] p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span data-i18n="yourRoomCodeLabel" class="text-xs font-semibold text-[color:var(--label2)]">Секретный ключ комнаты:</span>
+          <span id="roomCodeBadge" class="font-mono text-xs sm:text-sm font-extrabold tracking-wider text-[color:var(--label)] bg-[color:var(--card)] px-2.5 py-1 rounded-lg border border-[color:var(--sep)] select-all">—</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnCopyRoomCode" type="button" data-i18n="btnCopyCode" class="py-2 px-3 rounded-xl bg-[color:var(--card)] border border-[color:var(--sep)] text-xs font-semibold text-[color:var(--label)] hover:bg-[color:var(--fill)] transition cursor-pointer">
+            Скопировать ключ
+          </button>
+          <button id="btnShareTgLink" type="button" data-i18n="btnSendTgInvite" class="py-2 px-3 rounded-xl bg-[color:var(--tint)] text-xs font-semibold text-white hover:bg-[color:var(--tint-hover)] transition cursor-pointer">
+            Отправить в Telegram
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p data-i18n="participantsLabel" class="text-xs font-semibold text-[color:var(--label)] mb-2">Участники комнаты:</p>
+        <div id="participantsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <hr class="border-[color:var(--sep)]" />
+
+      <form id="joinRoomForm" class="space-y-2.5">
+        <label for="partnerRoomInput" data-i18n="joinPartnerLabel" class="block text-xs font-semibold text-[color:var(--label)]">
+          Подключиться к комнате партнёра (введите ключ):
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="partnerRoomInput"
+            type="text"
+            maxlength="36"
+            placeholder="FAM-8K4P9X2M7Q1W5Z3R"
+            class="flex-1 rounded-xl border border-[color:var(--sep)] bg-[color:var(--fill)] px-3 py-2 text-xs sm:text-sm font-mono uppercase text-[color:var(--label)] focus:outline-none focus:border-[color:var(--tint)]"
+          />
+          <button type="submit" data-i18n="btnJoinRoom" class="px-4 py-2 rounded-xl bg-[color:var(--tint)] text-white text-xs font-semibold hover:bg-[color:var(--tint-hover)] transition cursor-pointer">
+            Войти
+          </button>
+        </div>
+        <button id="btnLeaveSharedRoom" type="button" data-i18n="btnReturnOwnRoom" class="hidden text-[11px] text-[color:var(--tint)] hover:underline pt-1 cursor-pointer">
+          Выйти из общей комнаты
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ОЧИСТКА -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[color:rgba(0,0,0,0.36)] backdrop-blur-[2px] p-4">
+    <div class="bg-[color:var(--card)] rounded-2xl border border-[color:var(--sep)] shadow-xl max-w-md w-full p-6">
+      <h2 data-i18n="clearModalTitle" class="text-base font-bold text-[color:var(--label)]">Очистить ваш журнал?</h2>
+      <p data-i18n="clearModalDesc" class="mt-2 text-sm text-[color:var(--label2)] leading-relaxed">
+        Будут очищены только ваши записи и резерв. Данные партнёра в комнате останутся без изменений.
+      </p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="cancelClearBtn" type="button" data-i18n="cancelBtn" class="px-4 py-2 text-sm font-medium rounded-xl border border-[color:var(--sep)] text-[color:var(--tint)] hover:bg-[color:var(--fill)] cursor-pointer">Отмена</button>
+        <button id="confirmClearBtn" type="button" data-i18n="confirmClearBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-[color:var(--red)] text-white hover:bg-[color:var(--red-hover)] cursor-pointer">Да, очистить</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script id="appSource" type="text/plain">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDxUw4lGcD3LbvaSNXlR5bpK2uf5RM6HB0",
+      authDomain: "dailylimit-ec286.firebaseapp.com",
+      projectId: "dailylimit-ec286",
+      storageBucket: "dailylimit-ec286.firebasestorage.app",
+      messagingSenderId: "1070509576906",
+      appId: "1:1070509576906:web:97bd072e6b8e3dce005a33",
+      measurementId: "G-E35Z1HC4YT"
+    };
+
+    // ===================== МЕТРИКИ (Firebase Analytics / GA4) =====================
+    // Отправляются только названия действий и безопасные параметры. Суммы, заметки, имена и сам Telegram-id не передаются.
+    let gaApi = null;
+    const gaQueue = [];
+    function track(name, params) {
+      try {
+        if (gaApi) gaApi.logEvent(gaApi.analytics, name, params || {});
+        else if (gaQueue.length < 50) gaQueue.push([name, params || {}]);
+      } catch (e) {}
+    }
+    async function initAnalytics(app) {
+      try {
+        const mod = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js');
+        if (!(await mod.isSupported())) return;
+        const analytics = mod.getAnalytics(app);
+        gaApi = { analytics, logEvent: mod.logEvent };
+        // Псевдоним пользователя: часть SHA-256 от id с солью (сам id не передаётся)
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dl-v1:' + currentUser.id));
+          mod.setUserId(analytics, Array.from(new Uint8Array(buf)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''));
+        } catch (e) {}
+        const wa = window.Telegram && window.Telegram.WebApp;
+        const platform = (wa && wa.platform) || 'web';
+        mod.setUserProperties(analytics, { app_lang: state.lang || 'ru', platform });
+        track('app_open', { lang: state.lang || 'ru', platform, theme: (wa && wa.colorScheme) || 'web' });
+        gaQueue.splice(0).forEach(([n, p]) => mod.logEvent(analytics, n, p));
+      } catch (e) {}
+    }
+
+    const TELEGRAM_BOT_USERNAME = "dailylim_bot";
+    const DEVELOPER_TG_URL = "https://t.me/pelevkin";
+    const DIRECT_AD_URL = "https://uplcm.com/4/12323843";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#F4F8F6');
+      } catch (e) {}
+    }
+
+    function mapLocaleToSupportedLang(rawLocale) {
+      if (!rawLocale || typeof rawLocale !== 'string') return null;
+      const code = rawLocale.toLowerCase().trim();
+      if (code === 'uk' || code.startsWith('uk-') || code.startsWith('uk_')) return 'uk';
+      if (code === 'ru' || code.startsWith('ru-') || code.startsWith('ru_')) return 'ru';
+      if (code === 'en' || code.startsWith('en-') || code.startsWith('en_')) return 'en';
+      return null;
+    }
+
+    function detectDeviceLang() {
+      const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+        ? mapLocaleToSupportedLang(tg.initDataUnsafe.user.language_code)
+        : null;
+      if (tgLang) return tgLang;
+
+      const candidates = [];
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
+
+      for (const locale of candidates) {
+        const mapped = mapLocaleToSupportedLang(locale);
+        if (mapped) return mapped;
+      }
+
+      return 'ru';
+    }
+
+    function getTelegramUser() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      if (u) {
+        const cleanUsername = u.username ? u.username.toLowerCase() : null;
+        return {
+          id: String(u.id),
+          username: cleanUsername,
+          displayTag: cleanUsername ? `@${cleanUsername}` : (u.first_name || `ID:${u.id}`)
+        };
+      }
+      let fallbackId = localStorage.getItem('tg_fallback_uid');
+      if (!fallbackId) {
+        fallbackId = 'guest_' + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem('tg_fallback_uid', fallbackId);
+      }
+      return { id: fallbackId, username: fallbackId, displayTag: `@${fallbackId}` };
+    }
+
+    const currentUser = getTelegramUser();
+    const MANUAL_LANG_KEY = `payday_manual_lang_v1_${currentUser.id}`;
+
+    function getOrCreateSecretRoomId(userId) {
+      const storageKey = `payday_secret_room_v2_${userId}`;
+      let saved = localStorage.getItem(storageKey);
+      if (saved && /^FAM-[A-Z0-9]{16,32}$/.test(saved)) return saved;
+
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const array = new Uint8Array(16);
+      crypto.getRandomValues(array);
+      const randomPart = Array.from(array, b => chars[b % chars.length]).join('');
+      saved = `FAM-${randomPart}`;
+      localStorage.setItem(storageKey, saved);
+      return saved;
+    }
+
+    // ===== Резервная копия ключей комнаты в облаке Telegram (CloudStorage) =====
+    const tgCloud = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage &&
+      (!window.Telegram.WebApp.isVersionAtLeast || window.Telegram.WebApp.isVersionAtLeast('6.9')) &&
+      window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) ? window.Telegram.WebApp.CloudStorage : null;
+    function cloudSet(key, value) {
+      try { if (tgCloud) tgCloud.setItem(key, String(value), function () {}); } catch (e) {}
+    }
+
+    const OWN_ROOM_ID = getOrCreateSecretRoomId(currentUser.id);
+    // Кладём ключ в облако, только если там ещё нет валидного (первый записавший побеждает)
+    if (tgCloud) {
+      try {
+        tgCloud.getItem('room_key', function (err, val) {
+          if (err || !val || !/^FAM-[A-Z0-9]{16,32}$/.test(val)) cloudSet('room_key', OWN_ROOM_ID);
+        });
+      } catch (e) {}
+    }
+    const ACTIVE_ROOM_KEY = `payday_tg_active_room_v2_${currentUser.id}`;
+    const LOCAL_CACHE_PREFIX = 'payday_tg_cache_v3_';
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDefaultPaydayISO() {
+      const now = new Date();
+      now.setDate(now.getDate() + 14);
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    const TODAY_ISO = getTodayISO();
+
+    function triggerDirectLinkOnSave() {
+      try {
+        if (tg && typeof tg.openLink === 'function') {
+          tg.openLink(DIRECT_AD_URL);
+        } else {
+          window.open(DIRECT_AD_URL, '_blank', 'noopener,noreferrer');
+        }
+      } catch (e) {}
+    }
+
+    const CURRENCY_PRESETS = {
+      UAH: { code: 'UAH', symbol: '₴' },
+      USD: { code: 'USD', symbol: '$' },
+      EUR: { code: 'EUR', symbol: '€' },
+      PLN: { code: 'PLN', symbol: 'zł' },
+      GBP: { code: 'GBP', symbol: 'Kč' },
+      RUB: { code: 'RUB', symbol: '₽' }
+    };
+
+    const TRANSLATIONS = {
+      ru: {
+        appTitle: 'Daily Limit',
+        btnSharePartner: 'Партнёр',
+        btnClearAll: 'Сброс',
+        btnDeveloper: 'Developer',
+        syncOnline: 'Онлайн',
+        syncLocal: 'Локально',
+        cloudErrorPrefix: 'Ошибка синхронизации с облаком:',
+        userRolePartnerRoom: (tag) => `${tag} · Комната партнёра`,
+        userRoleOwnRoom: (tag) => `${tag} · Личный / общий бюджет`,
+        tabShared: 'Общий',
+        tabMine: 'Мой',
+        tabPartner: 'Партнёр',
+        shareModalTitle: 'Совместный бюджет для двоих',
+        shareModalSubtitle: 'У каждого свой остаток и цикл до ЗП, а сверху считается общий лимит',
+        yourRoomCodeLabel: 'Секретный ключ комнаты:',
+        btnCopyCode: 'Скопировать ключ',
+        btnSendTgInvite: 'Отправить в Telegram',
+        participantsLabel: 'Участники комнаты:',
+        btnRemovePartner: 'Убрать из комнаты',
+        joinPartnerLabel: 'Подключиться к комнате партнёра (введите ключ):',
+        btnJoinRoom: 'Войти',
+        btnReturnOwnRoom: 'Выйти из общей комнаты',
+        confirmLeaveRoom: 'Выйти из общей комнаты? Ваши данные перенесутся в ваш личный профиль.',
+        confirmRemovePartner: 'Убрать партнёра? Его данные вернутся в его личный профиль.',
+        toastKickedFromRoom: 'Вас убрали из общей комнаты — ваши данные перенесены в ваш профиль',
+        clearModalTitle: 'Очистить ваш журнал?',
+        clearModalDesc: 'Будут очищены только ваши записи и резерв. Данные партнёра в комнате останутся без изменений.',
+        cancelBtn: 'Отмена',
+        tabToday: 'Сегодня',
+        tabJournal: 'Журнал',
+        tabAnalytics: 'Аналитика',
+        tabMore: 'Ещё',
+        groupApp: 'Приложение',
+        labelLanguage: 'Язык',
+        labelCurrency: 'Валюта',
+        groupTogether: 'Совместный бюджет',
+        groupAbout: 'О приложении',
+        btnConfirmRemove: 'Убрать',
+        btnConfirmLeave: 'Выйти',
+        forecastNeedData: 'Прогноз появится, когда у обоих будут записи минимум за 2 дня',
+        confirmClearBtn: 'Да, очистить',
+        okBtn: 'Окей',
+        savedModalTitleNew: 'Остаток сохранён',
+        savedModalTitleUpdated: 'Остаток обновлён',
+        savedModalMessage: (d, b) => `Дата: ${d} · Остаток: ${b}`,
+        heroSharedHeadline: 'Можно потратить завтра на двоих (сумма лимитов по циклам)',
+        heroSharedSubWithPartner: (me, partner) => `Учтены ${me} и ${partner}`,
+        heroMineHeadline: 'Можно потратить завтра по вашему личному циклу',
+        heroPartnerHeadline: (who) => `Можно потратить завтра по циклу (${who})`,
+        heroSubEntry: (date, bal) => `Остаток за ${date}: ${bal}`,
+        heroSubEmpty: 'Нет сохранённых записей',
+        heroAdviceSolo: 'Резерв вычитается из остатка, остаток делится на дни до зарплаты. Чтобы объединить лимиты вдвоём — нажмите «Партнёр».',
+        heroAdviceMember: (who) => `Личный цикл участника ${who}: резерв вычитается из остатка, остаток делится на дни до выплаты.`,
+        exactPerDay: (val) => `точно: ${val} / дн.`,
+        availableSpendLabel: 'Доступно на повседневные траты',
+        reserveBreakdown: (bal, res) => `Остатки ${bal} − резервы ${res}`,
+        daysLeftLabel: 'Ближайшая выплата',
+        daysUnit: (n) => `${n} дн.`,
+        paydayLabel: (d) => `Дата ЗП: ${d}`,
+        nearestPaydayLabel: (d) => `Ближайшая ЗП: ${d}`,
+        cardMyContributionTitle: 'Мой личный вклад',
+        cardPartnerContributionTitle: 'Вклад партнёра',
+        cardLimitPerDayLabel: 'Лимит / дн.',
+        cardDetailsText: (bal, days) => `Остаток: ${bal} · До ЗП: ${days} дн.`,
+        partnerDefaultName: 'Партнёр',
+        eveningEntryTitle: 'Мой вечерний ввод остатка',
+        eveningEntrySubtitle: 'Впишите остаток по своим счетам — лимит пересчитается сам',
+        balanceInputLabel: 'Мой остаток на конец дня *',
+        balancePlaceholder: 'Например, 13400',
+        presetJob1: '+ ЗП работа 1',
+        presetJob2: '+ ЗП работа 2',
+        noteJob1: 'ЗП работа 1',
+        noteJob2: 'ЗП работа 2',
+        dateInputLabel: 'Дата записи',
+        existingDateDefaultHint: 'Если на эту дату уже есть запись, она будет обновлена.',
+        existingDateFoundHint: (d, b) => `На ${d} уже есть ваша запись (${b}) — она будет обновлена.`,
+        noteInputLabel: 'Заметка / источник',
+        notePlaceholder: 'Например: ЗП работа 1, Продукты, Моя карта',
+        previewDeltaLabel: 'Ожидаемое изменение к предыдущему дню:',
+        previewInitialBalance: (b) => `Начальный остаток ${b}`,
+        previewSpent: (a, p) => `Потрачено ${a} (с ${p})`,
+        previewIncome: (a, p) => `Поступление +${a} (с ${p})`,
+        previewNoChange: () => `Без изменений`,
+        saveBalanceBtn: 'Сохранить мой остаток',
+        donateBtn: 'Поддержать приложение',
+        donateHint: 'Донат на развитие Daily Limit',
+        cycleSettingsTitle: 'Мой цикл до зарплаты',
+        cycleSettingsSubtitle: 'Ваша дата выплаты и ваш резерв',
+        settingsBadge: 'Мои настройки',
+        paydayInputLabel: 'Дата моей следующей зарплаты',
+        reserveInputLabel: 'Мой резерв на обязательные платежи',
+        reserveHint: 'Аренда, коммуналка, связь — вычитается из вашего остатка.',
+        summaryLastBalanceLabel: 'Мой последний остаток',
+        summaryEntriesCountLabel: 'Моих записей',
+        entriesCountUnit: (n) => `${n} дн.`,
+        journalSharedTitle: 'Общий журнал дней',
+        journalSharedSubtitle: 'Записи обоих участников в комнате с указанием, кто внёс остаток',
+        journalMineTitle: (tag) => `Мой журнал (${tag})`,
+        journalMineSubtitle: 'Только ваши записи остатков и ваш личный лимит на завтра',
+        journalPartnerTitle: (name) => `Журнал партнёра (${name})`,
+        journalPartnerSubtitle: 'Записи остатков и лимиты по циклу партнёра',
+        emptyJournalTitle: 'Записей пока нет',
+        emptyJournalDesc: 'Нажмите «+» внизу и введите остаток на конец дня — расчёт обновится автоматически.',
+        colDate: 'Дата',
+        colBalance: 'Остаток',
+        colDelta: 'Изменение',
+        colNextLimit: 'Лимит на завтра',
+        colAuthor: 'Участник',
+        colNote: 'Заметка',
+        colAction: 'Действие',
+        firstEntryBadge: 'Первая запись',
+        spentBadge: (a) => `−${a}`,
+        growthBadge: (a) => `+${a}`,
+        noNoteText: 'Без заметки',
+        perDaySuffix: (a) => `${a} / дн.`,
+        deleteBtn: 'Удалить',
+        analyticsBtn: '📊 Аналитика и советы',
+        analyticsTitle: 'Аналитика и советы',
+        analyticsScopeMine: 'Ваши данные',
+        analyticsScopeShared: 'Общий режим (вдвоём)',
+        analyticsPace: 'Темп трат',
+        analyticsLimit: 'Лимит на день',
+        analyticsMonthSpent: 'Потрачено в этом месяце',
+        analyticsDaysLeft: 'До зарплаты',
+        analyticsChartTitle: 'Остаток и прогноз',
+        analyticsTipsTitle: 'Советы',
+        analyticsNoData: 'Пока мало данных — внесите остаток хотя бы за 2–3 дня.',
+        legendBalance: 'Остаток',
+        legendForecast: 'Прогноз',
+        legendReserve: 'Резерв',
+        tipFewData: 'Вносите остаток каждый вечер — когда накопится 2–3 дня записей, прогноз и советы станут точнее.',
+        tipCut: (cut, target) => `Деньги закончатся раньше зарплаты. Чтобы дотянуть, сократите траты примерно на ${cut} в день — до ${target}/день.`,
+        tipSave: (amt) => `Вы тратите заметно меньше лимита. Часть запаса (≈ ${amt}) можно отложить в резерв или копилку.`,
+        tipOnTrack: 'Вы укладываетесь в лимит — так держать. Продолжайте вносить остаток каждый вечер.',
+        tipReserve: 'Резерв не задан. Укажите сумму-«подушку», которую нельзя тратить, — она исключится из дневного лимита.',
+        tipBig: (pct) => `Одна трата составила ≈ ${pct}% расходов за месяц. Крупные покупки лучше планировать заранее.`,
+        analyticsDisclaimer: 'Это подсказки на основе ваших записей, а не финансовая консультация.',
+        critTitleV: ['Траты выходят за рамки', 'Пора притормозить', 'Деньги тают быстрее плана'],
+        critText: (pace, limit, n, d) => `Вы тратите ≈ ${pace}/день при лимите ${limit}/день. При таком темпе денег хватит ещё на ${n} дн. (до ${d}).`,
+        critOpenBtn: 'Открыть аналитику',
+        critLaterBtn: 'Позже',
+        tipOnTrackV: ['Вы укладываетесь в лимит — так держать!', 'Отличный контроль: траты в рамках плана.', 'Бюджет под контролем — продолжайте в том же духе.'],
+        tipSaveV: [(a) => `Вы тратите заметно меньше лимита. Часть запаса (≈ ${a}) можно отложить в резерв или копилку.`, (a) => `Есть запас — можно отложить ≈ ${a} на цель или «подушку безопасности».`, (a) => `Траты низкие, и запас растёт. Попробуйте отложить ≈ ${a}, пока он есть.`],
+        tipCutV: [(c, g) => `Деньги закончатся раньше зарплаты. Чтобы дотянуть, сократите траты примерно на ${c} в день — до ${g}/день.`, (c, g) => `Текущий темп слишком высокий. Постарайтесь тратить не больше ${g} в день (сейчас больше на ≈ ${c}).`, (c, g) => `Чтобы хватило до зарплаты, нужно снизить дневные траты на ≈ ${c}. Ориентир — ${g}/день.`],
+        tipLightOver: 'Темп чуть выше лимита, но запас пока позволяет — следите за дневными тратами.',
+        tipStreak: (n) => `🔥 ${n} записи подряд вы в рамках дневного лимита — отличная серия!`,
+        tipTrendUp: 'Траты в последние дни заметно выросли по сравнению с предыдущими. Проверьте, что изменилось.',
+        tipTrendDown: 'Траты в последние дни снижаются — хороший тренд!',
+        tipPaydaySoon: (n) => `До зарплаты осталось ${n} дн. — вы почти у цели.`,
+        tipPaydayTight: (n, g) => `До зарплаты ${n} дн., но денег впритык. Потерпите: держитесь в пределах ${g} в день.`,
+        tipSmallReserve: 'Резерв составляет меньше 10% остатка — он может быстро закончиться при непредвиденных расходах.',
+        tipDailyV: ['Для крупных покупок используйте «правило 24 часов»: подождите сутки перед оплатой.', 'Планируйте траты на неделю вперёд — так проще удержаться в лимите.', 'Записывайте даже мелкие траты: именно они чаще всего незаметно «съедают» бюджет.', 'Сначала откладывайте в резерв, потом тратьте остаток — а не наоборот.', 'Сравнивайте цены перед покупкой — разница за месяц может быть заметной.', 'Раз в неделю смотрите итоги месяца и спрашивайте себя: на что ушло больше всего?'],
+        editBtn: 'Изменить',
+        toastEditLoaded: 'Запись загружена в форму — измените и сохраните',
+        summaryTitle: 'Итоги месяца',
+        summarySpent: 'Потрачено',
+        summaryIncome: 'Пополнения',
+        summaryBiggest: 'Самая большая трата',
+        summaryNone: '—',
+        forecastOk: (pace, spare) => `✅ Темп трат ≈ ${pace}/день — остатка хватит до зарплаты, запас ≈ ${spare}`,
+        forecastZero: '✅ Трат почти нет — остатка хватит до зарплаты',
+        forecastWarn: (pace, n, m, d) => `⚠️ Темп трат ≈ ${pace}/день — денег хватит на ${n} из ${m} дн. (до ${d})`,
+        toastInvalidBalance: 'Введите корректный остаток (0 или больше)',
+        toastSavedEntry: (d) => `Ваш остаток за ${d} сохранён`,
+        toastUpdatedEntry: (d) => `Ваш остаток за ${d} обновлён`,
+        toastDeletedEntry: 'Запись удалена',
+        toastCleared: 'Ваш журнал очищен',
+        toastCodeCopied: 'Секретный ключ комнаты скопирован!',
+        toastJoinedRoom: 'Вы подключились к комнате партнёра',
+        toastRemovedPartner: 'Партнёр убран из комнаты, его данные вернутся в его профиль',
+        toastRoomNotFound: 'Комната с таким ключом не найдена',
+        toastNoCloud: 'Нет подключения к облаку',
+        inviteShareText: (code) => `Давай вести общий дневной лимит вместе (каждый со своим циклом и остатком)! Ключ комнаты: ${code}`
+      },
+      uk: {
+        appTitle: 'Daily Limit',
+        btnSharePartner: 'Партнер',
+        btnClearAll: 'Reset',
+        btnDeveloper: 'Developer',
+        syncOnline: 'Онлайн',
+        syncLocal: 'Локально',
+        cloudErrorPrefix: 'Помилка синхронізації з хмарою:',
+        userRolePartnerRoom: (tag) => `${tag} · Кімната партнера`,
+        userRoleOwnRoom: (tag) => `${tag} · Особистий / спільний бюджет`,
+        tabShared: 'Спільний',
+        tabMine: 'Мій',
+        tabPartner: 'Партнер',
+        shareModalTitle: 'Спільний бюджет для двох',
+        shareModalSubtitle: 'У кожного свій залишок і цикл до ЗП, а зверху рахується спільний ліміт',
+        yourRoomCodeLabel: 'Секретний ключ кімнати:',
+        btnCopyCode: 'Скопіювати ключ',
+        btnSendTgInvite: 'Надіслати в Telegram',
+        participantsLabel: 'Учасники кімнати:',
+        btnRemovePartner: 'Прибрати з кімнати',
+        joinPartnerLabel: 'Підключитися до кімнати партнера (введіть ключ):',
+        btnJoinRoom: 'Увійти',
+        btnReturnOwnRoom: 'Вийти зі спільної кімнати',
+        confirmLeaveRoom: 'Вийти зі спільної кімнати? Ваші дані перенесуться у ваш особистий профіль.',
+        confirmRemovePartner: 'Прибрати партнера? Його дані повернуться в його особистий профіль.',
+        toastKickedFromRoom: 'Вас прибрали зі спільної кімнати — ваші дані перенесено у ваш профіль',
+        clearModalTitle: 'Очистити ваш журнал?',
+        clearModalDesc: 'Будуть очищені лише ваші записи та резерв. Дані партнера в кімнаті залишаться без змін.',
+        cancelBtn: 'Скасувати',
+        tabToday: 'Сьогодні',
+        tabJournal: 'Журнал',
+        tabAnalytics: 'Аналітика',
+        tabMore: 'Ще',
+        groupApp: 'Застосунок',
+        labelLanguage: 'Мова',
+        labelCurrency: 'Валюта',
+        groupTogether: 'Спільний бюджет',
+        groupAbout: 'Про застосунок',
+        btnConfirmRemove: 'Прибрати',
+        btnConfirmLeave: 'Вийти',
+        forecastNeedData: 'Прогноз з’явиться, коли в обох буде записи мінімум за 2 дні',
+        confirmClearBtn: 'Так, очистити',
+        okBtn: 'Окей',
+        savedModalTitleNew: 'Залишок збережено',
+        savedModalTitleUpdated: 'Залишок оновлено',
+        savedModalMessage: (d, b) => `Дата: ${d} · Залишок: ${b}`,
+        heroSharedHeadline: 'Можна витратити завтра на двох (сума лімітів за циклами)',
+        heroSharedSubWithPartner: (me, partner) => `Враховано ${me} та ${partner}`,
+        heroMineHeadline: 'Можна витратити завтра за вашим особистим циклом',
+        heroPartnerHeadline: (who) => `Можна витратити завтра за циклом (${who})`,
+        heroSubEntry: (date, bal) => `Залишок за ${date}: ${bal}`,
+        heroSubEmpty: 'Немає збережених записів',
+        heroAdviceSolo: 'Резерв віднімається від залишку, залишок ділиться на дні до зарплати. Щоб об’єднати ліміти вдвох — натисніть «Партнер».',
+        heroAdviceMember: (who) => `Особистий цикл учасника ${who}: резерв віднімається від залишку, залишок ділиться на дні до виплати.`,
+        exactPerDay: (val) => `точно: ${val} / дн.`,
+        availableSpendLabel: 'Доступно на повсякденні витрати',
+        reserveBreakdown: (bal, res) => `Залишки ${bal} − резерви ${res}`,
+        daysLeftLabel: 'Найближча виплата',
+        daysUnit: (n) => `${n} дн.`,
+        paydayLabel: (d) => `Дата ЗП: ${d}`,
+        nearestPaydayLabel: (d) => `Найближча ЗП: ${d}`,
+        cardMyContributionTitle: 'Мій особистий внесок',
+        cardPartnerContributionTitle: 'Внесок партнера',
+        cardLimitPerDayLabel: 'Ліміт / дн.',
+        cardDetailsText: (bal, days) => `Залишок: ${bal} · До ЗП: ${days} дн.`,
+        partnerDefaultName: 'Партнер',
+        eveningEntryTitle: 'Мій вечірній ввід залишку',
+        eveningEntrySubtitle: 'Впишіть залишок за своїми рахунками — ліміт перерахується сам',
+        balanceInputLabel: 'Мій залишок на кінець дня *',
+        balancePlaceholder: 'Наприклад, 13400',
+        presetJob1: '+ ЗП робота 1',
+        presetJob2: '+ ЗП робота 2',
+        noteJob1: 'ЗП робота 1',
+        noteJob2: 'ЗП робота 2',
+        dateInputLabel: 'Дата запису',
+        existingDateDefaultHint: 'Якщо на цю дату вже є запис, його буде оновлено.',
+        existingDateFoundHint: (d, b) => `На ${d} уже є ваш запис (${b}) — його буде оновлено.`,
+        noteInputLabel: 'Нотатка / джерело',
+        notePlaceholder: 'Наприклад: ЗП робота 1, Продукти, Моя картка',
+        previewDeltaLabel: 'Очікувана зміна відносно попереднього дня:',
+        previewInitialBalance: (b) => `Початковий залишок ${b}`,
+        previewSpent: (a, p) => `Витрачено ${a} (з ${p})`,
+        previewIncome: (a, p) => `Надходження +${a} (з ${p})`,
+        previewNoChange: () => `Без змін`,
+        saveBalanceBtn: 'Зберегти мій залишок',
+        donateBtn: 'Підтримати застосунок',
+        donateHint: 'Донат на розвиток Daily Limit',
+        cycleSettingsTitle: 'Мій цикл до зарплати',
+        cycleSettingsSubtitle: 'Ваша дата виплати та ваш резерв',
+        settingsBadge: 'Мої налаштування',
+        paydayInputLabel: 'Дата моєї наступної зарплати',
+        reserveInputLabel: 'Мій резерв на обов’язкові платежі',
+        reserveHint: 'Оренда, комуналка, зв’язок — віднімається від вашого залишку.',
+        summaryLastBalanceLabel: 'Мій останній залишок',
+        summaryEntriesCountLabel: 'Моїх записів',
+        entriesCountUnit: (n) => `${n} дн.`,
+        journalSharedTitle: 'Спільний журнал днів',
+        journalSharedSubtitle: 'Записи обох учасників у кімнаті із зазначенням, хто вніс залишок',
+        journalMineTitle: (tag) => `Мій журнал (${tag})`,
+        journalMineSubtitle: 'Лише ваші записи залишків та ваш особистий ліміт на завтра',
+        journalPartnerTitle: (name) => `Журнал партнера (${name})`,
+        journalPartnerSubtitle: 'Записи залишків та ліміти за циклом партнера',
+        emptyJournalTitle: 'Записів поки немає',
+        emptyJournalDesc: 'Натисніть «+» внизу та введіть залишок на кінець дня — розрахунок оновиться автоматично.',
+        colDate: 'Дата',
+        colBalance: 'Залишок',
+        colDelta: 'Зміна',
+        colNextLimit: 'Ліміт на завтра',
+        colAuthor: 'Учасник',
+        colNote: 'Нотатка',
+        colAction: 'Дія',
+        firstEntryBadge: 'Перший запис',
+        spentBadge: (a) => `−${a}`,
+        growthBadge: (a) => `+${a}`,
+        noNoteText: 'Без нотатки',
+        perDaySuffix: (a) => `${a} / дн.`,
+        deleteBtn: 'Видалити',
+        analyticsBtn: '📊 Аналітика та поради',
+        analyticsTitle: 'Аналітика та поради',
+        analyticsScopeMine: 'Ваші дані',
+        analyticsScopeShared: 'Спільний режим (удвох)',
+        analyticsPace: 'Темп витрат',
+        analyticsLimit: 'Ліміт на день',
+        analyticsMonthSpent: 'Витрачено цього місяця',
+        analyticsDaysLeft: 'До зарплати',
+        analyticsChartTitle: 'Залишок і прогноз',
+        analyticsTipsTitle: 'Поради',
+        analyticsNoData: 'Поки мало даних — внесіть залишок хоча б за 2–3 дні.',
+        legendBalance: 'Залишок',
+        legendForecast: 'Прогноз',
+        legendReserve: 'Резерв',
+        tipFewData: 'Вносьте залишок щовечора — коли назбирається 2–3 дні записів, прогноз і поради стануть точнішими.',
+        tipCut: (cut, target) => `Гроші закінчаться раніше зарплати. Щоб дотягнути, скоротіть витрати приблизно на ${cut} на день — до ${target}/день.`,
+        tipSave: (amt) => `Ви витрачаєте помітно менше ліміту. Частину запасу (≈ ${amt}) можна відкласти в резерв або скарбничку.`,
+        tipOnTrack: 'Ви вкладаєтеся в ліміт — так тримати. Продовжуйте вносити залишок щовечора.',
+        tipReserve: 'Резерв не задано. Вкажіть суму-«подушку», яку не можна витрачати, — вона виключиться з денного ліміту.',
+        tipBig: (pct) => `Одна витрата склала ≈ ${pct}% витрат за місяць. Великі покупки краще планувати заздалегідь.`,
+        analyticsDisclaimer: 'Це підказки на основі ваших записів, а не фінансова консультація.',
+        critTitleV: ['Витрати виходять за межі', 'Час пригальмувати', 'Гроші тануть швидше за план'],
+        critText: (pace, limit, n, d) => `Ви витрачаєте ≈ ${pace}/день при ліміті ${limit}/день. За такого темпу грошей вистачить ще на ${n} дн. (до ${d}).`,
+        critOpenBtn: 'Відкрити аналітику',
+        critLaterBtn: 'Пізніше',
+        tipOnTrackV: ['Ви вкладаєтеся в ліміт — так тримати!', 'Чудовий контроль: витрати в межах плану.', 'Бюджет під контролем — продовжуйте в тому ж дусі.'],
+        tipSaveV: [(a) => `Ви витрачаєте помітно менше ліміту. Частину запасу (≈ ${a}) можна відкласти в резерв або скарбничку.`, (a) => `Є запас — можна відкласти ≈ ${a} на ціль або «подушку безпеки».`, (a) => `Витрати низькі, і запас росте. Спробуйте відкласти ≈ ${a}, поки він є.`],
+        tipCutV: [(c, g) => `Гроші закінчаться раніше зарплати. Щоб дотягнути, скоротіть витрати приблизно на ${c} на день — до ${g}/день.`, (c, g) => `Поточний темп надто високий. Намагайтеся витрачати не більше ${g} на день (зараз більше на ≈ ${c}).`, (c, g) => `Щоб вистачило до зарплати, потрібно знизити денні витрати на ≈ ${c}. Орієнтир — ${g}/день.`],
+        tipLightOver: 'Темп трохи вищий за ліміт, але запас поки дозволяє — стежте за денними витратами.',
+        tipStreak: (n) => `🔥 ${n} записи поспіль ви в межах денного ліміту — чудова серія!`,
+        tipTrendUp: 'Витрати останніх днів помітно зросли порівняно з попередніми. Перевірте, що змінилося.',
+        tipTrendDown: 'Витрати останніх днів знижуються — гарний тренд!',
+        tipPaydaySoon: (n) => `До зарплати залишилось ${n} дн. — ви майже біля мети.`,
+        tipPaydayTight: (n, g) => `До зарплати ${n} дн., але грошей упритул. Потерпіть: тримайтеся в межах ${g} на день.`,
+        tipSmallReserve: 'Резерв становить менше 10% залишку — він може швидко закінчитися при непередбачених витратах.',
+        tipDailyV: ['Для великих покупок використовуйте «правило 24 годин»: зачекайте добу перед оплатою.', 'Плануйте витрати на тиждень уперед — так легше втриматися в ліміті.', 'Записуйте навіть дрібні витрати: саме вони найчастіше непомітно «з’їдають» бюджет.', 'Спочатку відкладайте в резерв, потім витрачайте залишок — а не навпаки.', 'Порівнюйте ціни перед покупкою — різниця за місяць може бути помітною.', 'Раз на тиждень дивіться підсумки місяця й питайте себе: на що пішло найбільше?'],
+        editBtn: 'Змінити',
+        toastEditLoaded: 'Запис завантажено у форму — змініть і збережіть',
+        summaryTitle: 'Підсумки місяця',
+        summarySpent: 'Витрачено',
+        summaryIncome: 'Поповнення',
+        summaryBiggest: 'Найбільша витрата',
+        summaryNone: '—',
+        forecastOk: (pace, spare) => `✅ Темп витрат ≈ ${pace}/день — залишку вистачить до зарплати, запас ≈ ${spare}`,
+        forecastZero: '✅ Витрат майже немає — залишку вистачить до зарплати',
+        forecastWarn: (pace, n, m, d) => `⚠️ Темп витрат ≈ ${pace}/день — грошей вистачить на ${n} з ${m} дн. (до ${d})`,
+        toastInvalidBalance: 'Введіть коректний залишок (0 або більше)',
+        toastSavedEntry: (d) => `Ваш залишок за ${d} збережено`,
+        toastUpdatedEntry: (d) => `Ваш залишок за ${d} оновлено`,
+        toastDeletedEntry: 'Запис видалено',
+        toastCleared: 'Ваш журнал очищено',
+        toastCodeCopied: 'Секретний ключ кімнати скопійовано!',
+        toastJoinedRoom: 'Ви підключилися до кімнати партнера',
+        toastRemovedPartner: 'Партнера прибрано з кімнати, його дані повернуться в його профіль',
+        toastRoomNotFound: 'Кімнату з таким ключем не знайдено',
+        toastNoCloud: 'Немає підключення до хмари',
+        inviteShareText: (code) => `Давай вести спільний денний ліміт разом (кожен зі своїм циклом і залишком)! Ключ кімнати: ${code}`
+      },
+      en: {
+        appTitle: 'Daily Limit',
+        btnSharePartner: 'Partner',
+        btnClearAll: 'Reset',
+        btnDeveloper: 'Developer',
+        syncOnline: 'Online',
+        syncLocal: 'Local',
+        cloudErrorPrefix: 'Cloud sync error:',
+        userRolePartnerRoom: (tag) => `${tag} · Partner’s room`,
+        userRoleOwnRoom: (tag) => `${tag} · Personal / shared budget`,
+        tabShared: 'Shared',
+        tabMine: 'Mine',
+        tabPartner: 'Partner',
+        shareModalTitle: 'Shared Budget for Two',
+        shareModalSubtitle: 'Each partner has their own balance and payday cycle, combined into a shared limit',
+        yourRoomCodeLabel: 'Secret room key:',
+        btnCopyCode: 'Copy key',
+        btnSendTgInvite: 'Share in Telegram',
+        participantsLabel: 'Room members:',
+        btnRemovePartner: 'Remove from room',
+        joinPartnerLabel: 'Join partner’s room (enter key):',
+        btnJoinRoom: 'Join',
+        btnReturnOwnRoom: 'Leave shared room',
+        confirmLeaveRoom: 'Leave the shared room? Your data will be moved to your personal profile.',
+        confirmRemovePartner: 'Remove partner? Their data will go back to their personal profile.',
+        toastKickedFromRoom: 'You were removed from the shared room — your data was moved to your profile',
+        clearModalTitle: 'Clear your log?',
+        clearModalDesc: 'Only your entries and reserve will be cleared. Your partner’s data stays untouched.',
+        cancelBtn: 'Cancel',
+        tabToday: 'Today',
+        tabJournal: 'Log',
+        tabAnalytics: 'Insights',
+        tabMore: 'More',
+        groupApp: 'App',
+        labelLanguage: 'Language',
+        labelCurrency: 'Currency',
+        groupTogether: 'Shared budget',
+        groupAbout: 'About',
+        btnConfirmRemove: 'Remove',
+        btnConfirmLeave: 'Leave',
+        forecastNeedData: 'The forecast will appear once both of you have entries for at least 2 days',
+        confirmClearBtn: 'Yes, clear',
+        okBtn: 'OK',
+        savedModalTitleNew: 'Balance saved',
+        savedModalTitleUpdated: 'Balance updated',
+        savedModalMessage: (d, b) => `Date: ${d} · Balance: ${b}`,
+        heroSharedHeadline: 'Available to spend tomorrow together (sum of cycle limits)',
+        heroSharedSubWithPartner: (me, partner) => `Includes ${me} and ${partner}`,
+        heroMineHeadline: 'Available to spend tomorrow on your personal cycle',
+        heroPartnerHeadline: (who) => `Available to spend tomorrow on ${who}’s cycle`,
+        heroSubEntry: (date, bal) => `Balance on ${date}: ${bal}`,
+        heroSubEmpty: 'No saved entries yet',
+        heroAdviceSolo: 'Reserve is subtracted from balance, then divided by days left until payday. Tap «Partner» to combine limits with a partner.',
+        heroAdviceMember: (who) => `Personal cycle for ${who}: reserve is subtracted from balance, then divided by days left.`,
+        exactPerDay: (val) => `exact: ${val} / day`,
+        availableSpendLabel: 'Available for everyday spending',
+        reserveBreakdown: (bal, res) => `Balances ${bal} − reserves ${res}`,
+        daysLeftLabel: 'Next payday',
+        daysUnit: (n) => `${n} d`,
+        paydayLabel: (d) => `Payday: ${d}`,
+        nearestPaydayLabel: (d) => `Nearest payday: ${d}`,
+        cardMyContributionTitle: 'My personal share',
+        cardPartnerContributionTitle: 'Partner’s share',
+        cardLimitPerDayLabel: 'Limit / day',
+        cardDetailsText: (bal, days) => `Balance: ${bal} · Payday in: ${days} d`,
+        partnerDefaultName: 'Partner',
+        eveningEntryTitle: 'My evening balance entry',
+        eveningEntrySubtitle: 'Enter your own balance — the daily limit updates automatically',
+        balanceInputLabel: 'My end-of-day balance *',
+        balancePlaceholder: 'e.g. 13400',
+        presetJob1: '+ Job 1 pay',
+        presetJob2: '+ Job 2 pay',
+        noteJob1: 'Job 1 pay',
+        noteJob2: 'Job 2 pay',
+        dateInputLabel: 'Entry date',
+        existingDateDefaultHint: 'If an entry exists for this date, it will be updated.',
+        existingDateFoundHint: (d, b) => `Your entry for ${d} exists (${b}) — will be updated.`,
+        noteInputLabel: 'Note / source',
+        notePlaceholder: 'e.g. Job 1 pay, Groceries, My card',
+        previewDeltaLabel: 'Expected change vs. previous day:',
+        previewInitialBalance: (b) => `Starting balance ${b}`,
+        previewSpent: (a, p) => `Spent ${a} (since ${p})`,
+        previewIncome: (a, p) => `Inflow +${a} (since ${p})`,
+        previewNoChange: () => `No change`,
+        saveBalanceBtn: 'Save my balance',
+        donateBtn: 'Support the app',
+        donateHint: 'Donate to support Daily Limit',
+        cycleSettingsTitle: 'My payday cycle',
+        cycleSettingsSubtitle: 'Your payday date & reserve',
+        settingsBadge: 'My settings',
+        paydayInputLabel: 'My next payday date',
+        reserveInputLabel: 'My reserve for bills',
+        reserveHint: 'Rent, utilities, phone — subtracted from your balance.',
+        summaryLastBalanceLabel: 'My latest balance',
+        summaryEntriesCountLabel: 'My logged days',
+        entriesCountUnit: (n) => `${n} d`,
+        journalSharedTitle: 'Shared daily log',
+        journalSharedSubtitle: 'Entries from both members in the room with author tags',
+        journalMineTitle: (tag) => `My log (${tag})`,
+        journalMineSubtitle: 'Only your balance entries and your personal limit for tomorrow',
+        journalPartnerTitle: (name) => `${name}’s log`,
+        journalPartnerSubtitle: 'Balance entries and limits on your partner’s cycle',
+        emptyJournalTitle: 'No entries yet',
+        emptyJournalDesc: 'Tap “+” below and enter your end-of-day balance — the calculation updates automatically.',
+        colDate: 'Date',
+        colBalance: 'Balance',
+        colDelta: 'Change',
+        colNextLimit: 'Tomorrow’s limit',
+        colAuthor: 'Member',
+        colNote: 'Note',
+        colAction: 'Action',
+        firstEntryBadge: 'First entry',
+        spentBadge: (a) => `−${a}`,
+        growthBadge: (a) => `+${a}`,
+        noNoteText: 'No note',
+        perDaySuffix: (a) => `${a} / day`,
+        deleteBtn: 'Delete',
+        analyticsBtn: '📊 Analytics & tips',
+        analyticsTitle: 'Analytics & tips',
+        analyticsScopeMine: 'Your data',
+        analyticsScopeShared: 'Shared mode (together)',
+        analyticsPace: 'Spending pace',
+        analyticsLimit: 'Daily limit',
+        analyticsMonthSpent: 'Spent this month',
+        analyticsDaysLeft: 'Until payday',
+        analyticsChartTitle: 'Balance and forecast',
+        analyticsTipsTitle: 'Tips',
+        analyticsNoData: 'Not enough data yet — log your balance for 2–3 days.',
+        legendBalance: 'Balance',
+        legendForecast: 'Forecast',
+        legendReserve: 'Reserve',
+        tipFewData: 'Log your balance every evening — after 2–3 days of entries the forecast and tips get more accurate.',
+        tipCut: (cut, target) => `Your money will run out before payday. To make it, cut spending by about ${cut} per day — down to ${target}/day.`,
+        tipSave: (amt) => `You spend noticeably less than your limit. Part of the spare (≈ ${amt}) could go to a reserve or savings.`,
+        tipOnTrack: 'You are within your limit — keep it up. Keep logging your balance every evening.',
+        tipReserve: 'No reserve set. Enter a safety cushion you will not spend — it is excluded from the daily limit.',
+        tipBig: (pct) => `One expense was ≈ ${pct}% of this month’s spending. Big purchases are best planned ahead.`,
+        analyticsDisclaimer: 'These are hints based on your entries, not financial advice.',
+        critTitleV: ['Spending is getting out of range', 'Time to slow down', 'Money is melting faster than planned'],
+        critText: (pace, limit, n, d) => `You spend ≈ ${pace}/day against a limit of ${limit}/day. At this pace your money lasts ${n} more days (until ${d}).`,
+        critOpenBtn: 'Open analytics',
+        critLaterBtn: 'Later',
+        tipOnTrackV: ['You are within your limit — keep it up!', 'Great control: spending is within plan.', 'Your budget is under control — keep going.'],
+        tipSaveV: [(a) => `You spend noticeably less than your limit. Part of the spare (≈ ${a}) could go to a reserve or savings.`, (a) => `You have a cushion — consider setting aside ≈ ${a} for a goal or safety net.`, (a) => `Spending is low and the spare is growing. Try putting aside ≈ ${a} while you can.`],
+        tipCutV: [(c, g) => `Your money will run out before payday. To make it, cut spending by about ${c} per day — down to ${g}/day.`, (c, g) => `The current pace is too high. Try to spend no more than ${g} per day (now ≈ ${c} above).`, (c, g) => `To last until payday, lower daily spending by ≈ ${c}. Target: ${g}/day.`],
+        tipLightOver: 'The pace is slightly above your limit, but the spare still covers it — watch your daily spending.',
+        tipStreak: (n) => `🔥 ${n} entries in a row within your daily limit — great streak!`,
+        tipTrendUp: 'Spending in recent days is noticeably higher than before. Check what changed.',
+        tipTrendDown: 'Spending is going down in recent days — a good trend!',
+        tipPaydaySoon: (n) => `Only ${n} days until payday — you are almost there.`,
+        tipPaydayTight: (n, g) => `${n} days to payday and money is tight. Hang in there: stay within ${g} per day.`,
+        tipSmallReserve: 'Your reserve is under 10% of your balance — unexpected costs could use it up fast.',
+        tipDailyV: ['For big purchases use the “24-hour rule”: wait a day before paying.', 'Plan your spending a week ahead — it is easier to stay within the limit.', 'Track even small expenses: they are what quietly eats a budget most often.', 'Pay yourself first: set aside the reserve, then spend the rest — not the other way round.', 'Compare prices before buying — the difference adds up over a month.', 'Once a week check your month summary and ask: what took the most?'],
+        editBtn: 'Edit',
+        toastEditLoaded: 'Entry loaded into the form — edit and save',
+        summaryTitle: 'Month summary',
+        summarySpent: 'Spent',
+        summaryIncome: 'Top-ups',
+        summaryBiggest: 'Biggest expense',
+        summaryNone: '—',
+        forecastOk: (pace, spare) => `✅ Spending ≈ ${pace}/day — your balance lasts until payday, spare ≈ ${spare}`,
+        forecastZero: '✅ Almost no spending — your balance lasts until payday',
+        forecastWarn: (pace, n, m, d) => `⚠️ Spending ≈ ${pace}/day — money lasts ${n} of ${m} days (until ${d})`,
+        toastInvalidBalance: 'Enter a valid balance (0 or higher)',
+        toastSavedEntry: (d) => `Saved your balance for ${d}`,
+        toastUpdatedEntry: (d) => `Updated your balance for ${d}`,
+        toastDeletedEntry: 'Entry deleted',
+        toastCleared: 'Your log cleared',
+        toastCodeCopied: 'Secret room key copied!',
+        toastJoinedRoom: 'Connected to partner’s room',
+        toastRemovedPartner: 'Partner removed, their data will return to their own profile',
+        toastRoomNotFound: 'Room with this key was not found',
+        toastNoCloud: 'No cloud connection',
+        inviteShareText: (code) => `Let’s track our shared daily payday limit together (each with our own cycle and balance)! Room key: ${code}`
+      }
+    };
+
+    function normalizeLang(raw) {
+      return (raw === 'uk' || raw === 'en' || raw === 'ru') ? raw : 'ru';
+    }
+
+    function getResolvedPreferredLang(fallbackLang = null) {
+      const manual = localStorage.getItem(MANUAL_LANG_KEY);
+      if (manual === 'ru' || manual === 'uk' || manual === 'en') return manual;
+      const deviceLang = detectDeviceLang();
+      if (deviceLang) return deviceLang;
+      if (fallbackLang === 'ru' || fallbackLang === 'uk' || fallbackLang === 'en') return fallbackLang;
+      return 'ru';
+    }
+
+    function createUserProfile() {
+      return {
+        id: currentUser.id,
+        username: currentUser.displayTag,
+        paydayDate: getDefaultPaydayISO(),
+        reserve: 0,
+        entries: []
+      };
+    }
+
+    function createInitialRoomState(lang = getResolvedPreferredLang()) {
+      const me = createUserProfile();
+      return {
+        lang: normalizeLang(lang),
+        currency: { mode: 'UAH', symbol: '₴', code: 'UAH' },
+        members: [{ id: currentUser.id, username: currentUser.displayTag }],
+        profiles: {
+          [currentUser.id]: me
+        }
+      };
+    }
+
+    let activeRoomId = localStorage.getItem(ACTIVE_ROOM_KEY) || OWN_ROOM_ID;
+    if (!/^FAM-[A-Z0-9]{16,32}$/.test(activeRoomId)) {
+      activeRoomId = OWN_ROOM_ID;
+      localStorage.setItem(ACTIVE_ROOM_KEY, activeRoomId);
+    }
+
+    const startParam = tg && tg.initDataUnsafe ? tg.initDataUnsafe.start_param : null;
+    const urlParam = new URLSearchParams(window.location.search).get('room');
+    const invitedRoom = (startParam || urlParam || '').trim().toUpperCase();
+    if (/^FAM-[A-Z0-9]{16,32}$/.test(invitedRoom)) {
+      activeRoomId = invitedRoom;
+      localStorage.setItem(ACTIVE_ROOM_KEY, activeRoomId);
+    }
+
+    let viewMode = 'mine';
+    let journalMonth = null; // 'YYYY-MM', по умолчанию текущий месяц
+    let lastSyncOnline = false;
+    let lastSyncError = '';
+    let lastSavedSnapshot = null;
+
+    function ensureMyProfile(roomState) {
+      if (!roomState.profiles || typeof roomState.profiles !== 'object') {
+        roomState.profiles = {};
+      }
+      if (!roomState.profiles[currentUser.id]) {
+        roomState.profiles[currentUser.id] = createUserProfile();
+      } else {
+        roomState.profiles[currentUser.id].username = currentUser.displayTag;
+        if (!Array.isArray(roomState.profiles[currentUser.id].entries)) {
+          roomState.profiles[currentUser.id].entries = [];
+        }
+        if (!roomState.profiles[currentUser.id].paydayDate) {
+          roomState.profiles[currentUser.id].paydayDate = getDefaultPaydayISO();
+        }
+        roomState.profiles[currentUser.id].reserve = Number(roomState.profiles[currentUser.id].reserve) || 0;
+      }
+      return roomState.profiles[currentUser.id];
+    }
+
+    function loadLocalRoomState(roomId) {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_PREFIX + roomId);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            parsed.lang = getResolvedPreferredLang(parsed.lang);
+            ensureMyProfile(parsed);
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const fresh = createInitialRoomState(getResolvedPreferredLang());
+      ensureMyProfile(fresh);
+      return fresh;
+    }
+
+    let state = loadLocalRoomState(activeRoomId);
+
+    function t(key, ...args) {
+      const lang = normalizeLang(state.lang);
+      const dict = TRANSLATIONS[lang] || TRANSLATIONS.ru;
+      const val = dict[key] !== undefined ? dict[key] : TRANSLATIONS.ru[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const styles = type === 'error' ? 'bg-[color:var(--red)] text-white' : 'bg-[color:rgba(44,44,46,0.94)] text-white';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium transition-all duration-200 backdrop-blur ${styles}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    function refreshSavedModalTexts() {
+      const titleEl = document.getElementById('savedModalTitle');
+      const msgEl = document.getElementById('savedModalMessage');
+      if (!titleEl || !msgEl || !lastSavedSnapshot) return;
+      titleEl.textContent = t(lastSavedSnapshot.isUpdate ? 'savedModalTitleUpdated' : 'savedModalTitleNew');
+      msgEl.textContent = t(
+        'savedModalMessage',
+        formatDateByLang(lastSavedSnapshot.dateVal),
+        formatMoney(lastSavedSnapshot.numBalance)
+      );
+    }
+
+    function openSavedModal(dateVal, numBalance, isUpdate) {
+      lastSavedSnapshot = { dateVal, numBalance, isUpdate };
+      closeEntrySheet();
+      refreshSavedModalTexts();
+      const modal = document.getElementById('savedModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSavedModal() {
+      const modal = document.getElementById('savedModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      setTimeout(maybeShowCriticalAlert, 400);
+    }
+
+    function applySyncStatusUI() {
+      const badge = document.getElementById('syncStatusBadge');
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      const errBanner = document.getElementById('firebaseErrorBanner');
+      const errText = document.getElementById('firebaseErrorText');
+
+      if (lastSyncOnline) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[color:var(--fill)] text-[color:var(--tint)]';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[color:var(--green)] animate-pulse';
+        text.textContent = t('syncOnline');
+        errBanner.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[color:var(--orange-bg)] text-[color:var(--orange-text)]';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[color:var(--orange)]';
+        text.textContent = t('syncLocal');
+        if (lastSyncError) {
+          errText.textContent = lastSyncError;
+          errBanner.classList.remove('hidden');
+        }
+      }
+    }
+
+    function setSyncStatus(isOnline, errorMsg = '') {
+      lastSyncOnline = isOnline;
+      lastSyncError = errorMsg;
+      applySyncStatusUI();
+    }
+
+    function getCurrencySymbol() {
+      return (state.currency && state.currency.symbol) ? state.currency.symbol : '₴';
+    }
+
+    function formatMoney(amount, showDecimals = false) {
+      const num = Number(amount) || 0;
+      const locale = state.lang === 'en' ? 'en-US' : (state.lang === 'uk' ? 'uk-UA' : 'ru-RU');
+      const formatted = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: showDecimals ? 2 : 0,
+        maximumFractionDigits: showDecimals ? 2 : 0
+      }).format(num);
+      return `${formatted} ${getCurrencySymbol()}`;
+    }
+
+    function formatDateByLang(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '—';
+      const [y, m, d] = isoDate.split('-');
+      return state.lang === 'en' ? `${m}/${d}/${y}` : `${d}.${m}.${y}`;
+    }
+
+    function calcDaysRemainingAfterDate(entryDateStr, paydayDateStr) {
+      if (!entryDateStr || !paydayDateStr) return 1;
+      const [ey, em, ed] = entryDateStr.split('-').map(Number);
+      const [py, pm, pd] = paydayDateStr.split('-').map(Number);
+      return Math.max(1, Math.round((Date.UTC(py, pm - 1, pd) - Date.UTC(ey, em - 1, ed)) / 86400000));
+    }
+
+    function getSortedAsc(entries) {
+      return [...(Array.isArray(entries) ? entries : [])].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function getProfileStats(profile) {
+      if (!profile) {
+        return {
+          hasEntry: false,
+          balance: 0,
+          reserve: 0,
+          available: 0,
+          daysLeft: 1,
+          dailyLimit: 0,
+          paydayDate: getDefaultPaydayISO(),
+          lastDate: TODAY_ISO,
+          sortedAsc: []
+        };
+      }
+      const sortedAsc = getSortedAsc(profile.entries);
+      const latest = sortedAsc.length > 0 ? sortedAsc[sortedAsc.length - 1] : null;
+      const balance = latest ? (Number(latest.balance) || 0) : 0;
+      const reserve = Number(profile.reserve) || 0;
+      const paydayDate = profile.paydayDate || getDefaultPaydayISO();
+      const lastDate = latest ? latest.date : TODAY_ISO;
+      const available = Math.max(0, balance - reserve);
+      const daysLeft = calcDaysRemainingAfterDate(lastDate, paydayDate);
+      const dailyLimit = latest ? (available / daysLeft) : 0;
+
+      return {
+        hasEntry: Boolean(latest),
+        balance,
+        reserve,
+        available,
+        daysLeft,
+        dailyLimit,
+        paydayDate,
+        lastDate,
+        sortedAsc
+      };
+    }
+
+    function getPace(stats) {
+      if (!stats || !stats.hasEntry || stats.sortedAsc.length < 2) return null;
+      const recent = stats.sortedAsc.slice(-8);
+      let spent = 0;
+      let days = 0;
+      for (let i = 1; i < recent.length; i++) {
+        const diff = (Number(recent[i].balance) || 0) - (Number(recent[i - 1].balance) || 0);
+        if (diff > 0) continue; // пополнение: расход за этот период неизвестен
+        days += calcDaysRemainingAfterDate(recent[i - 1].date, recent[i].date);
+        spent += -diff;
+      }
+      if (days < 2) return null;
+      return spent / days;
+    }
+
+    function addDaysISO(iso, n) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + n));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function buildForecast(available, pace, daysLeft, lastDate) {
+      const spare = available - pace * daysLeft;
+      if (pace < 1) return { kind: 'zero', pace, spare };
+      if (spare >= 0) return { kind: 'ok', pace, spare };
+      const coverDays = Math.max(0, Math.floor(available / pace));
+      return { kind: 'warn', pace, spare, coverDays, endIso: addDaysISO(lastDate, coverDays) };
+    }
+
+    function getSpendForecast(stats) {
+      const pace = getPace(stats);
+      if (pace === null) return null;
+      return buildForecast(stats.available, pace, stats.daysLeft, stats.lastDate);
+    }
+
+    function getSharedForecast(a, b) {
+      const pa = getPace(a);
+      const pb = getPace(b);
+      if (pa === null || pb === null) return null;
+      const days = Math.min(a.daysLeft, b.daysLeft);
+      const lastDate = a.lastDate > b.lastDate ? a.lastDate : b.lastDate;
+      return buildForecast(a.available + b.available, pa + pb, days, lastDate);
+    }
+
+    function getPartnerProfile() {
+      const members = Array.isArray(state.members) ? state.members : [];
+      const partnerMember = members.find(m => m && m.id !== currentUser.id);
+      if (!partnerMember) return null;
+
+      const profiles = state.profiles || {};
+      const pData = profiles[partnerMember.id];
+      return {
+        id: partnerMember.id,
+        username: (pData && pData.username) ? pData.username : (partnerMember.username || t('partnerDefaultName')),
+        paydayDate: (pData && pData.paydayDate) ? pData.paydayDate : getDefaultPaydayISO(),
+        reserve: pData ? (Number(pData.reserve) || 0) : 0,
+        entries: (pData && Array.isArray(pData.entries)) ? pData.entries : []
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderViewModeTabs(hasPartner) {
+      const switcher = document.getElementById('viewModeSwitcher');
+      if (!hasPartner) {
+        viewMode = 'mine';
+        switcher.classList.add('hidden');
+        switcher.classList.remove('inline-flex');
+        return;
+      }
+
+      switcher.classList.remove('hidden');
+      switcher.classList.add('inline-flex');
+
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        const mode = btn.getAttribute('data-view-mode');
+        const active = mode === viewMode;
+        btn.className = active
+          ? 'view-mode-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-[color:var(--seg-on)] text-[color:var(--label)] shadow-sm'
+          : 'view-mode-btn flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-[color:var(--label2)]';
+      });
+    }
+
+    function renderParticipantsModal() {
+      const members = Array.isArray(state.members) ? state.members : [];
+      document.getElementById('roomCodeBadge').textContent = activeRoomId;
+      document.getElementById('btnLeaveSharedRoom').classList.toggle('hidden', activeRoomId === OWN_ROOM_ID);
+
+      const container = document.getElementById('participantsList');
+      container.innerHTML = members.map(m => {
+        const isPartner = m.id !== currentUser.id;
+        const canRemove = isPartner && activeRoomId === OWN_ROOM_ID;
+        const removeBtnHtml = canRemove
+          ? `<button type="button" data-remove-partner-id="${escapeHtml(m.id)}" class="remove-partner-btn ml-1 px-1.5 py-0.5 rounded-md bg-[color:var(--red-bg2)] text-[color:var(--red-text)] hover:bg-[color:var(--red-bg2)] text-[10px] font-bold transition cursor-pointer" title="${escapeHtml(t('btnRemovePartner'))}">✕</button>`
+          : '';
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[color:var(--fill)] text-[color:var(--label)] text-xs font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--tint-hover)]"></span>
+            ${escapeHtml(m.username || m.id)}
+            ${removeBtnHtml}
+          </span>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.remove-partner-btn').forEach(btn => {
+        btn.addEventListener('click', () => removePartnerFromRoom(btn.getAttribute('data-remove-partner-id')));
+      });
+    }
+
+    function renderAll() {
+      const myProfile = ensureMyProfile(state);
+      const partnerProfile = getPartnerProfile();
+      const hasPartner = Boolean(partnerProfile);
+      const myStats = getProfileStats(myProfile);
+      const partnerStats = getProfileStats(partnerProfile);
+
+      document.documentElement.lang = normalizeLang(state.lang);
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const val = t(el.getAttribute('data-i18n'));
+        if (typeof val === 'string') el.textContent = val;
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const val = t(el.getAttribute('data-i18n-placeholder'));
+        if (typeof val === 'string') el.setAttribute('placeholder', val);
+      });
+
+      refreshSavedModalTexts();
+      applySyncStatusUI();
+      renderViewModeTabs(hasPartner);
+      renderParticipantsModal();
+
+      const isPartnerRoom = activeRoomId !== OWN_ROOM_ID;
+      document.getElementById('tgUserDisplay').textContent = isPartnerRoom
+        ? t('userRolePartnerRoom', currentUser.displayTag)
+        : t('userRoleOwnRoom', currentUser.displayTag);
+      document.getElementById('authorBadge').textContent = currentUser.displayTag;
+
+      const headerLangSelect = document.getElementById('headerLangSelect');
+      if (document.activeElement !== headerLangSelect) headerLangSelect.value = normalizeLang(state.lang);
+      const headerCurrencySelect = document.getElementById('headerCurrencySelect');
+      if (document.activeElement !== headerCurrencySelect) headerCurrencySelect.value = (state.currency && state.currency.mode) || 'UAH';
+      document.querySelectorAll('.currency-suffix').forEach(el => { el.textContent = getCurrencySymbol(); });
+
+      const paydayInput = document.getElementById('paydayInput');
+      const reserveInput = document.getElementById('reserveInput');
+      if (document.activeElement !== paydayInput) paydayInput.value = myProfile.paydayDate;
+      if (document.activeElement !== reserveInput) reserveInput.value = myProfile.reserve > 0 ? String(myProfile.reserve) : '';
+
+      const pairCard = document.getElementById('pairBreakdownCard');
+      const showPairCard = hasPartner && viewMode === 'shared';
+      pairCard.classList.toggle('hidden', !showPairCard);
+      pairCard.classList.toggle('grid', showPairCard);
+
+      const partnerDisplayName = (partnerProfile && partnerProfile.username) ? partnerProfile.username : t('partnerDefaultName');
+
+      document.getElementById('cardMyName').textContent = currentUser.displayTag;
+      document.getElementById('cardMyDetails').textContent = t('cardDetailsText', formatMoney(myStats.balance), myStats.daysLeft);
+      document.getElementById('cardMyDailyLimit').textContent = formatMoney(Math.floor(myStats.dailyLimit));
+
+      if (hasPartner) {
+        document.getElementById('cardPartnerName').textContent = partnerDisplayName;
+        document.getElementById('cardPartnerDetails').textContent = t('cardDetailsText', formatMoney(partnerStats.balance), partnerStats.daysLeft);
+        document.getElementById('cardPartnerDailyLimit').textContent = formatMoney(Math.floor(partnerStats.dailyLimit));
+      }
+
+      const heroLimitEl = document.getElementById('dailyLimitValue');
+      const heroExactEl = document.getElementById('dailyLimitExact');
+      const heroHeadlineEl = document.getElementById('dailyLimitHeadline');
+      const heroSubtitleEl = document.getElementById('heroSubtitle');
+      const heroAdviceEl = document.getElementById('dailyLimitAdvice');
+      const availableSpendEl = document.getElementById('availableSpendValue');
+      const reserveBreakdownEl = document.getElementById('reserveBreakdownText');
+      const daysLeftEl = document.getElementById('daysLeftValue');
+      const daysBadgeEl = document.getElementById('daysBadgeNumber');
+      const paydayLabelEl = document.getElementById('paydayDateLabel');
+
+      if (hasPartner && viewMode === 'shared') {
+        const totalDaily = myStats.dailyLimit + partnerStats.dailyLimit;
+        const totalBalance = myStats.balance + partnerStats.balance;
+        const totalReserve = myStats.reserve + partnerStats.reserve;
+        const totalAvailable = Math.max(0, totalBalance - totalReserve);
+        const minDays = Math.min(myStats.daysLeft, partnerStats.daysLeft);
+        const nearestPayday = partnerStats.paydayDate < myStats.paydayDate
+          ? partnerStats.paydayDate
+          : myStats.paydayDate;
+
+        heroHeadlineEl.textContent = t('heroSharedHeadline');
+        heroSubtitleEl.textContent = t('heroSharedSubWithPartner', currentUser.displayTag, partnerDisplayName);
+        heroLimitEl.textContent = formatMoney(Math.floor(totalDaily));
+        const hasCents = Math.abs(totalDaily - Math.round(totalDaily)) > 0.01;
+        heroExactEl.textContent = hasCents ? t('exactPerDay', formatMoney(totalDaily, true)) : '';
+        availableSpendEl.textContent = formatMoney(totalAvailable);
+        reserveBreakdownEl.textContent = t('reserveBreakdown', formatMoney(totalBalance), formatMoney(totalReserve));
+        daysLeftEl.textContent = t('daysUnit', minDays);
+        daysBadgeEl.textContent = String(minDays);
+        paydayLabelEl.textContent = t('nearestPaydayLabel', formatDateByLang(nearestPayday));
+        heroAdviceEl.textContent = t('heroSharedAdviceWithPartner');
+      } else {
+        const isPartnerTab = hasPartner && viewMode === 'partner';
+        const targetStats = isPartnerTab ? partnerStats : myStats;
+        const whoLabel = isPartnerTab ? partnerDisplayName : currentUser.displayTag;
+
+        heroHeadlineEl.textContent = isPartnerTab
+          ? t('heroPartnerHeadline', whoLabel)
+          : t('heroMineHeadline');
+        heroSubtitleEl.textContent = targetStats.hasEntry
+          ? t('heroSubEntry', formatDateByLang(targetStats.lastDate), formatMoney(targetStats.balance))
+          : t('heroSubEmpty');
+        heroLimitEl.textContent = formatMoney(Math.floor(targetStats.dailyLimit));
+        const hasCents = Math.abs(targetStats.dailyLimit - Math.round(targetStats.dailyLimit)) > 0.01;
+        heroExactEl.textContent = hasCents ? t('exactPerDay', formatMoney(targetStats.dailyLimit, true)) : '';
+        availableSpendEl.textContent = formatMoney(targetStats.available);
+        reserveBreakdownEl.textContent = t('reserveBreakdown', formatMoney(targetStats.balance), formatMoney(targetStats.reserve));
+        daysLeftEl.textContent = t('daysUnit', targetStats.daysLeft);
+        daysBadgeEl.textContent = String(targetStats.daysLeft);
+        paydayLabelEl.textContent = t('paydayLabel', formatDateByLang(targetStats.paydayDate));
+        heroAdviceEl.textContent = hasPartner
+          ? t('heroAdviceMember', whoLabel)
+          : t('heroAdviceSolo');
+      }
+
+      const forecastEl = document.getElementById('forecastLine');
+      let fc = null;
+      let forecastDays = 0;
+      if (hasPartner && viewMode === 'shared') {
+        fc = getSharedForecast(myStats, partnerStats);
+        forecastDays = Math.min(myStats.daysLeft, partnerStats.daysLeft);
+      } else {
+        const fs = (hasPartner && viewMode === 'partner') ? partnerStats : myStats;
+        fc = getSpendForecast(fs);
+        forecastDays = fs.daysLeft;
+      }
+      if (!fc && hasPartner && viewMode === 'shared') {
+        forecastEl.textContent = t('forecastNeedData');
+        forecastEl.classList.remove('hidden');
+        forecastEl.setAttribute('data-kind', 'info');
+      } else if (!fc) {
+        forecastEl.classList.add('hidden');
+      } else {
+        if (fc.kind === 'zero') forecastEl.textContent = t('forecastZero');
+        else if (fc.kind === 'ok') forecastEl.textContent = t('forecastOk', formatMoney(Math.round(fc.pace)), formatMoney(Math.floor(fc.spare)));
+        else forecastEl.textContent = t('forecastWarn', formatMoney(Math.round(fc.pace)), fc.coverDays, forecastDays, formatDateByLang(fc.endIso));
+        forecastEl.classList.remove('hidden');
+        forecastEl.setAttribute('data-kind', fc.kind === 'warn' ? 'warn' : 'ok');
+      }
+
+      document.getElementById('summaryLastBalance').textContent = formatMoney(myStats.balance);
+      document.getElementById('summaryEntriesCount').textContent = t('entriesCountUnit', myStats.sortedAsc.length);
+
+      renderJournal(myStats, partnerStats, partnerProfile, partnerDisplayName, hasPartner);
+      updatePreviewDelta();
+      if (currentTab === 'analytics') renderAnalytics();
+    }
+
+    function renderJournal(myStats, partnerStats, partnerProfile, partnerDisplayName, hasPartner) {
+      const journalTitleEl = document.getElementById('journalTitle');
+      const journalSubtitleEl = document.getElementById('journalSubtitle');
+      const emptyState = document.getElementById('emptyJournalState');
+      const tableWrapper = document.getElementById('journalTableWrapper');
+      const tbody = document.getElementById('journalTableBody');
+      const cardsEl = document.getElementById('journalCards');
+
+      let rowsSource = [];
+      let canDelete = false;
+
+      if (!hasPartner || viewMode === 'mine') {
+        journalTitleEl.textContent = t('journalMineTitle', currentUser.displayTag);
+        journalSubtitleEl.textContent = t('journalMineSubtitle');
+        canDelete = true;
+        const asc = myStats.sortedAsc;
+        rowsSource = asc.map((entry, idx) => {
+          const prev = idx > 0 ? asc[idx - 1] : null;
+          const delta = prev ? entry.balance - prev.balance : null;
+          const days = calcDaysRemainingAfterDate(entry.date, myStats.paydayDate);
+          const nextLimit = Math.max(0, (Number(entry.balance) || 0) - myStats.reserve) / days;
+          return { ...entry, delta, nextLimit, author: currentUser.displayTag };
+        }).reverse();
+      } else if (viewMode === 'partner') {
+        journalTitleEl.textContent = t('journalPartnerTitle', partnerDisplayName);
+        journalSubtitleEl.textContent = t('journalPartnerSubtitle');
+        canDelete = false;
+        const asc = partnerStats.sortedAsc;
+        rowsSource = asc.map((entry, idx) => {
+          const prev = idx > 0 ? asc[idx - 1] : null;
+          const delta = prev ? entry.balance - prev.balance : null;
+          const days = calcDaysRemainingAfterDate(entry.date, partnerStats.paydayDate);
+          const nextLimit = Math.max(0, (Number(entry.balance) || 0) - partnerStats.reserve) / days;
+          return { ...entry, delta, nextLimit, author: partnerDisplayName };
+        }).reverse();
+      } else {
+        journalTitleEl.textContent = t('journalSharedTitle');
+        journalSubtitleEl.textContent = t('journalSharedSubtitle');
+        canDelete = true;
+        const myRows = myStats.sortedAsc.map(e => ({
+          ...e,
+          ownerId: currentUser.id,
+          author: currentUser.displayTag,
+          paydayDate: myStats.paydayDate,
+          reserve: myStats.reserve
+        }));
+        const partnerRows = partnerStats.sortedAsc.map(e => ({
+          ...e,
+          ownerId: partnerProfile ? partnerProfile.id : 'partner',
+          author: partnerDisplayName,
+          paydayDate: partnerStats.paydayDate,
+          reserve: partnerStats.reserve
+        }));
+        const combined = [...myRows, ...partnerRows].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+        rowsSource = combined.map((entry, idx) => {
+          const prevSameAuthor = [...combined.slice(0, idx)].reverse().find(x => x.author === entry.author);
+          const delta = prevSameAuthor ? entry.balance - prevSameAuthor.balance : null;
+          const days = calcDaysRemainingAfterDate(entry.date, entry.paydayDate);
+          const nextLimit = Math.max(0, (Number(entry.balance) || 0) - entry.reserve) / days;
+          return { ...entry, delta, nextLimit };
+        }).reverse();
+      }
+
+      // --- Фильтр журнала по месяцу (данные не удаляются, только отображение) ---
+      const curMonth = TODAY_ISO.slice(0, 7);
+      const monthsAll = rowsSource.map(r => String(r.date || '').slice(0, 7)).filter(Boolean);
+      let minM = monthsAll.length ? monthsAll.reduce((a, b) => (a < b ? a : b)) : curMonth;
+      let maxM = monthsAll.length ? monthsAll.reduce((a, b) => (a > b ? a : b)) : curMonth;
+      if (curMonth < minM) minM = curMonth;
+      if (curMonth > maxM) maxM = curMonth;
+      if (!journalMonth) journalMonth = curMonth;
+      if (journalMonth < minM) journalMonth = minM;
+      if (journalMonth > maxM) journalMonth = maxM;
+
+      const [jmY, jmM] = journalMonth.split('-').map(Number);
+      const monthLocale = state.lang === 'en' ? 'en-US' : (state.lang === 'uk' ? 'uk-UA' : 'ru-RU');
+      let monthText = new Date(Date.UTC(jmY, jmM - 1, 1)).toLocaleDateString(monthLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      monthText = monthText.replace(/\s?р\.$|\s?г\.$/, '');
+      monthText = monthText.charAt(0).toUpperCase() + monthText.slice(1);
+      document.getElementById('journalMonthLabel').textContent = monthText;
+      document.getElementById('journalPrevMonth').disabled = journalMonth <= minM;
+      document.getElementById('journalNextMonth').disabled = journalMonth >= maxM;
+
+      rowsSource = rowsSource.filter(r => String(r.date || '').startsWith(journalMonth));
+
+      // --- Итоги выбранного месяца ---
+      const summaryEl = document.getElementById('journalSummary');
+      if (rowsSource.length === 0) {
+        summaryEl.classList.add('hidden');
+      } else {
+        let spentSum = 0, incomeSum = 0, biggest = 0, biggestDate = '';
+        rowsSource.forEach(r => {
+          if (r.delta === null || r.delta === undefined) return;
+          if (r.delta < 0) {
+            spentSum += -r.delta;
+            if (-r.delta > biggest) { biggest = -r.delta; biggestDate = r.date; }
+          } else if (r.delta > 0) {
+            incomeSum += r.delta;
+          }
+        });
+        document.getElementById('journalSummaryTitle').textContent = t('summaryTitle');
+        document.getElementById('sumSpentLabel').textContent = t('summarySpent');
+        document.getElementById('sumIncomeLabel').textContent = t('summaryIncome');
+        document.getElementById('sumBiggestLabel').textContent = t('summaryBiggest');
+        document.getElementById('sumSpentValue').textContent = spentSum > 0 ? formatMoney(spentSum) : t('summaryNone');
+        document.getElementById('sumIncomeValue').textContent = incomeSum > 0 ? formatMoney(incomeSum) : t('summaryNone');
+        document.getElementById('sumBiggestValue').textContent = biggest > 0 ? formatMoney(biggest) : t('summaryNone');
+        document.getElementById('sumBiggestDate').textContent = biggest > 0 ? formatDateByLang(biggestDate) : '';
+        summaryEl.classList.remove('hidden');
+      }
+
+      if (rowsSource.length === 0) {
+        emptyState.classList.remove('hidden');
+        tableWrapper.classList.add('hidden');
+        tbody.innerHTML = '';
+        cardsEl.innerHTML = '';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableWrapper.classList.remove('hidden');
+
+      tbody.innerHTML = rowsSource.map(item => {
+        let deltaHtml = `<span class="text-[color:var(--label3)] text-xs">${escapeHtml(t('firstEntryBadge'))}</span>`;
+        if (item.delta !== null) {
+          if (item.delta < 0) deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[color:var(--red-bg)] text-[color:var(--red-text)] font-semibold text-xs tabular-nums">${escapeHtml(t('spentBadge', formatMoney(Math.abs(item.delta))))}</span>`;
+          else if (item.delta > 0) deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[color:var(--green-bg)] text-[color:var(--green-text)] font-semibold text-xs tabular-nums">${escapeHtml(t('growthBadge', formatMoney(item.delta)))}</span>`;
+          else deltaHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[color:var(--fill)] text-[color:var(--label2)] font-medium text-xs tabular-nums">0</span>`;
+        }
+
+        const safeNote = item.note ? escapeHtml(item.note) : `<span class="text-[color:var(--label3)] italic">${escapeHtml(t('noNoteText'))}</span>`;
+        const authorTag = `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[color:var(--tint-bg)] text-[color:var(--tint)] text-xs font-medium">${escapeHtml(item.author)}</span>`;
+        const isMineEntry = item.ownerId === currentUser.id || !hasPartner || viewMode === 'mine';
+
+        const actionHtml = (canDelete && isMineEntry)
+          ? `<button type="button" data-edit-id="${escapeHtml(item.id)}" class="edit-entry-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-[color:var(--tint)] hover:bg-[color:var(--tint-bg)] transition cursor-pointer">${escapeHtml(t('editBtn'))}</button><button type="button" data-delete-id="${escapeHtml(item.id)}" class="delete-entry-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-[color:var(--red-text)] hover:bg-[color:var(--red-bg)] transition cursor-pointer">${escapeHtml(t('deleteBtn'))}</button>`
+          : `<span class="text-xs text-[color:var(--label3)]">—</span>`;
+
+        return `
+          <tr class="hover:bg-[color:var(--fill)] transition">
+            <td class="py-3.5 px-3 font-medium text-[color:var(--label)] whitespace-nowrap tabular-nums">${escapeHtml(formatDateByLang(item.date))}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-[color:var(--label)] whitespace-nowrap tabular-nums">${escapeHtml(formatMoney(item.balance))}</td>
+            <td class="py-3.5 px-3 text-right whitespace-nowrap">${deltaHtml}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-[color:var(--tint)] whitespace-nowrap tabular-nums">${escapeHtml(t('perDaySuffix', formatMoney(Math.floor(item.nextLimit))))}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${authorTag}</td>
+            <td class="py-3.5 px-3 text-[color:var(--label2)] max-w-[200px] truncate">${safeNote}</td>
+            <td class="py-3.5 px-3 text-right whitespace-nowrap">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      cardsEl.innerHTML = rowsSource.map(item => {
+        let deltaHtml = `<span class="text-[color:var(--label3)] text-xs">${escapeHtml(t('firstEntryBadge'))}</span>`;
+        if (item.delta !== null) {
+          if (item.delta < 0) deltaHtml = `<span class="px-2 py-0.5 rounded-lg bg-[color:var(--red-bg)] text-[color:var(--red-text)] font-semibold text-xs tabular-nums">${escapeHtml(t('spentBadge', formatMoney(Math.abs(item.delta))))}</span>`;
+          else if (item.delta > 0) deltaHtml = `<span class="px-2 py-0.5 rounded-lg bg-[color:var(--green-bg)] text-[color:var(--green-text)] font-semibold text-xs tabular-nums">${escapeHtml(t('growthBadge', formatMoney(item.delta)))}</span>`;
+          else deltaHtml = `<span class="px-2 py-0.5 rounded-lg bg-[color:var(--fill)] text-[color:var(--label2)] font-medium text-xs tabular-nums">0</span>`;
+        }
+        const noteHtml = item.note ? escapeHtml(item.note) : `<span class="text-[color:var(--label3)] italic">${escapeHtml(t('noNoteText'))}</span>`;
+        const isMineEntry = item.ownerId === currentUser.id || !hasPartner || viewMode === 'mine';
+        const delHtml = (canDelete && isMineEntry)
+          ? `<button type="button" data-edit-id="${escapeHtml(item.id)}" class="edit-entry-btn px-3 py-2 rounded-lg text-xs font-medium text-[color:var(--tint)] bg-[color:color-mix(in_srgb,var(--tint-bg)_70%,transparent)] active:bg-[color:var(--tint-bg)] cursor-pointer mr-1.5">${escapeHtml(t('editBtn'))}</button><button type="button" data-delete-id="${escapeHtml(item.id)}" class="delete-entry-btn px-3 py-2 rounded-lg text-xs font-medium text-[color:var(--red-text)] bg-[color:color-mix(in_srgb,var(--red-bg)_60%,transparent)] active:bg-[color:var(--red-bg2)] cursor-pointer">${escapeHtml(t('deleteBtn'))}</button>`
+          : '';
+        const showAuthor = hasPartner && viewMode !== 'mine';
+        return `
+          <div class="rounded-2xl border border-[color:var(--sep)] bg-[color:var(--fill)] p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[color:var(--label2)] tabular-nums">${escapeHtml(formatDateByLang(item.date))}</span>
+              ${showAuthor ? `<span class="px-2 py-0.5 rounded-md bg-[color:var(--tint-bg)] text-[color:var(--tint)] text-xs font-medium truncate max-w-[50%]">${escapeHtml(item.author)}</span>` : ''}
+            </div>
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <span class="text-lg font-extrabold text-[color:var(--label)] tabular-nums">${escapeHtml(formatMoney(item.balance))}</span>
+              <span class="text-sm font-semibold text-[color:var(--tint)] tabular-nums">${escapeHtml(t('perDaySuffix', formatMoney(Math.floor(item.nextLimit))))}</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex items-center gap-2">
+                ${deltaHtml}
+                <span class="text-xs text-[color:var(--label2)] truncate">${noteHtml}</span>
+              </div>
+              ${delHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('#journalTableBody .delete-entry-btn, #journalCards .delete-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => deleteMyEntry(btn.getAttribute('data-delete-id')));
+      });
+      document.querySelectorAll('#journalTableBody .edit-entry-btn, #journalCards .edit-entry-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadEntryIntoForm(btn.getAttribute('data-edit-id')));
+      });
+    }
+
+    // «Изменить»: заполняет форму данными записи; сохранение за ту же дату обновляет запись (как и раньше)
+    function loadEntryIntoForm(id) {
+      const entry = (ensureMyProfile(state).entries || []).find(e => String(e.id) === String(id));
+      if (!entry) return;
+      track('entry_edit_started');
+      document.getElementById('dateInput').value = entry.date;
+      document.getElementById('balanceInput').value = String(entry.balance);
+      document.getElementById('noteInput').value = entry.note || '';
+      updatePreviewDelta();
+      openEntrySheet();
+      setTimeout(() => { try { document.getElementById('balanceInput').focus(); } catch (e) {} }, 400);
+      showToast(t('toastEditLoaded'), 'info');
+    }
+
+    // ===================== АНАЛИТИКА =====================
+    function getMonthSpend(stats, monthPrefix) {
+      let spent = 0, big = 0;
+      const asc = stats.sortedAsc;
+      for (let i = 1; i < asc.length; i++) {
+        if (!String(asc[i].date).startsWith(monthPrefix)) continue;
+        const d = (Number(asc[i].balance) || 0) - (Number(asc[i - 1].balance) || 0);
+        if (d < 0) { spent += -d; if (-d > big) big = -d; }
+      }
+      return { spent, big };
+    }
+
+    function getAnalyticsContext() {
+      const myStats = getProfileStats(ensureMyProfile(state));
+      const partnerProfile = getPartnerProfile();
+      const hasPartner = Boolean(partnerProfile);
+      const partnerStats = getProfileStats(partnerProfile);
+      const isShared = hasPartner && viewMode === 'shared';
+      const isPartnerTab = hasPartner && viewMode === 'partner';
+      const list = isShared ? [myStats, partnerStats] : (isPartnerTab ? [partnerStats] : [myStats]);
+
+      const sum = (key) => list.reduce((a, x) => a + (Number(x[key]) || 0), 0);
+      const monthPrefix = TODAY_ISO.slice(0, 7);
+      let monthSpent = 0, monthBig = 0;
+      list.forEach(x => { const m = getMonthSpend(x, monthPrefix); monthSpent += m.spent; monthBig = Math.max(monthBig, m.big); });
+
+      const fc = isShared ? getSharedForecast(myStats, partnerStats) : getSpendForecast(list[0]);
+      const daysLeft = Math.min(...list.map(x => x.daysLeft));
+      const lastDate = list.map(x => x.lastDate).reduce((a, b) => (a > b ? a : b));
+
+      // Серия остатка (для общего режима — сумма двух, с переносом последнего значения вперёд)
+      const firstDates = list.map(x => (x.sortedAsc[0] ? x.sortedAsc[0].date : null));
+      let series = [];
+      if (list.every(x => x.hasEntry)) {
+        const startLimit = addDaysISO(lastDate, -30);
+        const allDates = [...new Set(list.flatMap(x => x.sortedAsc.map(e => e.date)))].sort();
+        const minStart = firstDates.reduce((a, b) => (a > b ? a : b));
+        allDates.filter(d => d >= minStart && d >= startLimit).forEach(d => {
+          let total = 0;
+          list.forEach(x => {
+            let v = 0;
+            x.sortedAsc.forEach(e => { if (e.date <= d) v = Number(e.balance) || 0; });
+            total += v;
+          });
+          series.push({ date: d, balance: total });
+        });
+      }
+
+      // Дневные темпы трат по последним промежуткам (только для одного профиля)
+      let rates = null;
+      if (list.length === 1 && list[0].sortedAsc.length >= 2) {
+        rates = [];
+        const asc = list[0].sortedAsc;
+        for (let i = 1; i < asc.length; i++) {
+          const diff = (Number(asc[i].balance) || 0) - (Number(asc[i - 1].balance) || 0);
+          if (diff > 0) continue;
+          rates.push(-diff / calcDaysRemainingAfterDate(asc[i - 1].date, asc[i].date));
+        }
+        rates = rates.slice(-8);
+      }
+
+      if (list.length > 1 && series.length >= 2) {
+        rates = [];
+        for (let i = 1; i < series.length; i++) {
+          const diff = series[i].balance - series[i - 1].balance;
+          if (diff > 0) continue;
+          rates.push(-diff / calcDaysRemainingAfterDate(series[i - 1].date, series[i].date));
+        }
+        rates = rates.slice(-8);
+      }
+
+      return {
+        rates,
+        scope: isShared ? t('analyticsScopeShared') : (isPartnerTab ? ((partnerProfile && partnerProfile.username) || t('partnerDefaultName')) : t('analyticsScopeMine')),
+        balance: sum('balance'),
+        reserve: sum('reserve'),
+        available: sum('available'),
+        dailyLimit: sum('dailyLimit'),
+        daysLeft, lastDate, monthSpent, monthBig, fc,
+        pace: fc ? fc.pace : null,
+        entriesCount: Math.min(...list.map(x => x.sortedAsc.length)),
+        hasEntry: list.every(x => x.hasEntry),
+        series
+      };
+    }
+
+    function buildAnalyticsChart(ctx) {
+      if (!ctx.series.length) return '';
+      const W = 340, H = 170, pl = 10, pr = 10, pt = 14, pb = 22;
+      const first = ctx.series[0].date;
+      const lastPoint = ctx.series[ctx.series.length - 1];
+      const endDate = addDaysISO(ctx.lastDate, Math.max(1, ctx.daysLeft));
+      const dayIdx = (iso) => Math.round((Date.UTC(...iso.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v))) - Date.UTC(...first.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)))) / 86400000);
+      const totalDays = Math.max(1, dayIdx(endDate));
+      const projEnd = ctx.pace !== null ? Math.max(0, lastPoint.balance - ctx.pace * Math.max(1, ctx.daysLeft)) : null;
+      const yMax = Math.max(1, ...ctx.series.map(p => p.balance), ctx.reserve) * 1.12;
+      const X = (iso) => pl + (W - pl - pr) * (dayIdx(iso) / totalDays);
+      const Y = (v) => pt + (H - pt - pb) * (1 - Math.max(0, v) / yMax);
+
+      const pts = ctx.series.map(p => `${X(p.date).toFixed(1)},${Y(p.balance).toFixed(1)}`);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img">`;
+      svg += `<line x1="${pl}" y1="${Y(0)}" x2="${W - pr}" y2="${Y(0)}" stroke="var(--sep2)" stroke-width="1"/>`;
+      if (ctx.reserve > 0) {
+        svg += `<line x1="${pl}" y1="${Y(ctx.reserve)}" x2="${W - pr}" y2="${Y(ctx.reserve)}" stroke="var(--label3)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      }
+      if (pts.length > 1) {
+        svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--tint)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" pathLength="1" class="chart-line"/>`;
+      }
+      ctx.series.forEach(p => { svg += `<circle cx="${X(p.date).toFixed(1)}" cy="${Y(p.balance).toFixed(1)}" r="2.6" fill="var(--tint)" class="chart-dot"/>`; });
+      if (projEnd !== null) {
+        const color = ctx.fc && ctx.fc.kind === 'warn' ? 'var(--orange)' : 'var(--green)';
+        svg += `<line x1="${X(lastPoint.date).toFixed(1)}" y1="${Y(lastPoint.balance).toFixed(1)}" x2="${X(endDate).toFixed(1)}" y2="${Y(projEnd).toFixed(1)}" stroke="${color}" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" class="chart-proj"/>`;
+        svg += `<circle cx="${X(endDate).toFixed(1)}" cy="${Y(projEnd).toFixed(1)}" r="3" fill="${color}" class="chart-proj"/>`;
+      }
+      svg += `<text x="${pl}" y="${H - 6}" font-size="9" fill="var(--label2)">${escapeHtml(formatDateByLang(first))}</text>`;
+      svg += `<text x="${W - pr}" y="${H - 6}" font-size="9" fill="var(--label2)" text-anchor="end">${escapeHtml(formatDateByLang(endDate))}</text>`;
+      svg += `<text x="${Math.min(W - pr - 2, X(lastPoint.date) + 4)}" y="${Math.max(10, Y(lastPoint.balance) - 7)}" font-size="9" font-weight="700" fill="var(--tint)" text-anchor="${X(lastPoint.date) > W - 80 ? 'end' : 'start'}">${escapeHtml(formatMoney(lastPoint.balance))}</text>`;
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function dayIndexToday() {
+      const [y, m, d] = TODAY_ISO.split('-').map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    }
+
+    function pickVariant(key, ...args) {
+      const arr = t(key);
+      if (!Array.isArray(arr) || arr.length === 0) return '';
+      const v = arr[dayIndexToday() % arr.length];
+      return typeof v === 'function' ? v(...args) : v;
+    }
+
+    // [иконка, текст, тон: warn | good | info]
+    function buildAnalyticsTips(ctx) {
+      const tips = [];
+      const fc = ctx.fc;
+      const limit = ctx.dailyLimit;
+
+      if (!fc || ctx.entriesCount < 3) tips.push(['ℹ️', t('tipFewData'), 'info']);
+
+      if (fc) {
+        if (fc.kind === 'warn') {
+          const cut = Math.max(1, Math.ceil(fc.pace - limit));
+          tips.push(['⚠️', pickVariant('tipCutV', formatMoney(cut), formatMoney(Math.floor(limit))), 'warn']);
+          if (ctx.daysLeft <= 3) tips.push(['⏳', t('tipPaydayTight', ctx.daysLeft, formatMoney(Math.floor(limit))), 'warn']);
+        } else if (fc.kind === 'zero' || fc.pace < limit * 0.6) {
+          tips.push(['💡', pickVariant('tipSaveV', formatMoney(Math.floor(Math.max(0, fc.spare) * 0.5))), 'good']);
+        } else if (fc.pace > limit) {
+          tips.push(['👀', t('tipLightOver'), 'info']);
+        } else {
+          tips.push(['✅', pickVariant('tipOnTrackV'), 'good']);
+        }
+        if (fc.kind !== 'warn' && ctx.daysLeft <= 3) tips.push(['🎯', t('tipPaydaySoon', ctx.daysLeft), 'good']);
+      }
+
+      if (ctx.rates && ctx.rates.length >= 3 && limit > 0) {
+        let streak = 0;
+        for (let i = ctx.rates.length - 1; i >= 0 && ctx.rates[i] <= limit; i--) streak++;
+        if (streak >= 3) tips.push(['🏆', t('tipStreak', streak), 'good']);
+      }
+      if (ctx.rates && ctx.rates.length >= 4) {
+        const recent = ctx.rates.slice(-3);
+        const prior = ctx.rates.slice(-6, -3);
+        if (prior.length >= 1) {
+          const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+          const r = avg(recent), p = avg(prior);
+          if (p > 0 && r > p * 1.25) tips.push(['📈', t('tipTrendUp'), 'warn']);
+          else if (p > 0 && r < p * 0.75) tips.push(['📉', t('tipTrendDown'), 'good']);
+        }
+      }
+
+      if (ctx.reserve <= 0) tips.push(['🛟', t('tipReserve'), 'info']);
+      else if (ctx.balance > 0 && ctx.reserve / ctx.balance < 0.1) tips.push(['🛟', t('tipSmallReserve'), 'info']);
+
+      if (ctx.monthSpent > 0 && ctx.monthBig / ctx.monthSpent > 0.4) {
+        tips.push(['🧾', t('tipBig', Math.round(ctx.monthBig / ctx.monthSpent * 100)), 'info']);
+      }
+
+      const limited = tips.slice(0, 5);
+      limited.push(['📘', pickVariant('tipDailyV'), 'info']);
+      return limited;
+    }
+
+    function renderAnalytics() {
+      const ctx = getAnalyticsContext();
+      document.getElementById('analyticsScope').textContent = ctx.scope;
+      document.getElementById('anPace').textContent = ctx.pace !== null ? t('perDaySuffix', formatMoney(Math.round(ctx.pace))) : '—';
+      document.getElementById('anLimit').textContent = ctx.hasEntry ? t('perDaySuffix', formatMoney(Math.floor(ctx.dailyLimit))) : '—';
+      document.getElementById('anMonthSpent').textContent = formatMoney(ctx.monthSpent);
+      document.getElementById('anDaysLeft').textContent = t('daysUnit', ctx.daysLeft);
+
+      const chart = buildAnalyticsChart(ctx);
+      document.getElementById('anChart').innerHTML = chart || `<p class="text-xs text-[color:var(--label3)] py-6 text-center">${escapeHtml(t('analyticsNoData'))}</p>`;
+      const toneClass = {
+        warn: 'bg-[color:var(--orange-bg)] border-[color:var(--orange-bd)]',
+        good: 'bg-[color:var(--green-bg)] border-[color:var(--green-bd)]',
+        info: 'bg-[color:var(--fill)] border-[color:var(--sep)]'
+      };
+      document.getElementById('anTips').innerHTML = buildAnalyticsTips(ctx).map(([icon, text, tone]) =>
+        `<li class="flex gap-2 rounded-xl border ${toneClass[tone] || toneClass.info} px-3 py-2.5 text-sm text-[color:var(--label)] leading-snug"><span>${icon}</span><span>${escapeHtml(text)}</span></li>`
+      ).join('');
+    }
+
+    // ===== Предупреждение о критических тратах (не чаще раза в сутки для одной последней записи) =====
+    const CRIT_ALERT_KEY = 'daily_limit_crit_alert_v1';
+
+    function isAnyModalOpen() {
+      return Array.from(document.querySelectorAll('.fixed.inset-0')).some(el => el.id && /Modal$/.test(el.id) && !el.classList.contains('hidden'));
+    }
+
+    function maybeShowCriticalAlert() {
+      try {
+        if (isAnyModalOpen()) return;
+        const ctx = getAnalyticsContext();
+        if (!ctx.hasEntry || !ctx.fc || ctx.entriesCount < 3) return;
+        if (ctx.fc.kind !== 'warn' || ctx.pace < ctx.dailyLimit * 1.3) return;
+
+        const stamp = `${TODAY_ISO}|${ctx.lastDate}`;
+        if (localStorage.getItem(CRIT_ALERT_KEY) === stamp) return;
+        localStorage.setItem(CRIT_ALERT_KEY, stamp);
+
+        document.getElementById('criticalTitle').textContent = pickVariant('critTitleV');
+        document.getElementById('criticalText').textContent = t('critText',
+          formatMoney(Math.round(ctx.pace)), formatMoney(Math.floor(ctx.dailyLimit)), ctx.fc.coverDays, formatDateByLang(ctx.fc.endIso));
+        document.getElementById('criticalOpenBtn').textContent = t('critOpenBtn');
+        document.getElementById('criticalLaterBtn').textContent = t('critLaterBtn');
+        const m = document.getElementById('criticalModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        track('critical_alert_shown');
+      } catch (e) {}
+    }
+
+    function closeCriticalAlert() {
+      const m = document.getElementById('criticalModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ===================== НАВИГАЦИЯ (вкладки) И ЛИСТ ВВОДА =====================
+    let currentTab = 'today';
+
+    function playEnter(el) {
+      el.classList.remove('view-enter');
+      void el.offsetWidth;
+      el.classList.add('view-enter');
+      clearTimeout(el._enterT);
+      el._enterT = setTimeout(() => el.classList.remove('view-enter'), 1200);
+    }
+
+    // Плавный «счётчик» для крупных чисел при изменении значения
+    function setupNumberAnimations() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ids = ['dailyLimitValue', 'availableSpendValue', 'summaryLastBalance', 'cardMyDailyLimit', 'cardPartnerDailyLimit', 'anPace', 'anLimit', 'anMonthSpent'];
+      const numRe = /-?\d[\d\s\u00a0\u202f,.]*/;
+      const read = (txt) => {
+        const m = String(txt).match(numRe);
+        if (!m) return null;
+        const raw = m[0].replace(/[\s\u00a0\u202f.,]+$/, '');
+        if (/[.,]\d{1,2}$/.test(raw)) return null; // дробные значения не анимируем
+        const val = Number(raw.replace(/[^\d-]/g, ''));
+        return Number.isFinite(val) ? { raw, val } : null;
+      };
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let last = 0;
+        let raf = 0;
+        const cfg = { childList: true, characterData: true, subtree: true };
+        const write = (txt) => { obs.disconnect(); el.textContent = txt; obs.observe(el, cfg); };
+        const obs = new MutationObserver(() => {
+          const finalText = el.textContent;
+          const parsed = read(finalText);
+          if (!parsed) { last = 0; return; }
+          const from = last;
+          const to = parsed.val;
+          last = to;
+          cancelAnimationFrame(raf);
+          if (from === to) return;
+          const locale = state.lang === 'en' ? 'en-US' : (state.lang === 'uk' ? 'uk-UA' : 'ru-RU');
+          const fmt = new Intl.NumberFormat(locale);
+          const start = performance.now();
+          const dur = 700;
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / dur);
+            const e = 1 - Math.pow(1 - t, 3);
+            write(t < 1 ? finalText.replace(parsed.raw, fmt.format(Math.round(from + (to - from) * e))) : finalText);
+            if (t < 1) raf = requestAnimationFrame(step);
+          };
+          raf = requestAnimationFrame(step);
+        });
+        obs.observe(el, cfg);
+      });
+    }
+
+    function switchTab(name) {
+      if (name !== currentTab) track('tab_view', { tab: name });
+      currentTab = name;
+      document.querySelectorAll('[data-view]').forEach(v => {
+        const show = v.getAttribute('data-view') === name;
+        v.classList.toggle('hidden', !show);
+        if (show) playEnter(v); else v.classList.remove('view-enter');
+      });
+      document.querySelectorAll('.tab[data-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === name));
+      window.scrollTo({ top: 0 });
+      if (name === 'analytics') renderAnalytics();
+    }
+
+    function openEntrySheet() {
+      const m = document.getElementById('entrySheetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updatePreviewDelta();
+    }
+
+    function closeEntrySheet() {
+      const m = document.getElementById('entrySheetModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    }
+
+    setupNumberAnimations();
+    playEnter(document.querySelector('[data-view="today"]'));
+
+    function openAnalytics() { switchTab('analytics'); }
+    function closeAnalytics() { switchTab('today'); }
+
+    function updatePreviewDelta() {
+      const myProfile = ensureMyProfile(state);
+      const mySorted = getSortedAsc(myProfile.entries);
+      const balanceInput = document.getElementById('balanceInput');
+      const dateInput = document.getElementById('dateInput');
+      const previewEl = document.getElementById('previewDeltaValue');
+      const hintEl = document.getElementById('existingDateHint');
+
+      const selectedDate = dateInput.value || TODAY_ISO;
+      const existingSameDate = mySorted.find(e => e.date === selectedDate);
+      hintEl.textContent = existingSameDate
+        ? t('existingDateFoundHint', formatDateByLang(selectedDate), formatMoney(existingSameDate.balance))
+        : t('existingDateDefaultHint');
+
+      const rawVal = balanceInput.value.trim();
+      if (rawVal === '' || !Number.isFinite(Number(rawVal))) {
+        previewEl.textContent = '—';
+        previewEl.className = 'font-semibold text-[color:var(--label2)] tabular-nums';
+        return;
+      }
+
+      const newBalance = Math.max(0, Number(rawVal));
+      const priorEntries = mySorted.filter(e => e.date < selectedDate);
+      const prevEntry = priorEntries.length > 0 ? priorEntries[priorEntries.length - 1] : null;
+
+      if (!prevEntry) {
+        previewEl.textContent = t('previewInitialBalance', formatMoney(newBalance));
+        previewEl.className = 'font-semibold text-[color:var(--label)] tabular-nums';
+        return;
+      }
+
+      const diff = newBalance - prevEntry.balance;
+      if (diff < 0) {
+        previewEl.textContent = t('previewSpent', formatMoney(Math.abs(diff)), formatDateByLang(prevEntry.date));
+        previewEl.className = 'font-semibold text-[color:var(--red-text)] tabular-nums';
+      } else if (diff > 0) {
+        previewEl.textContent = t('previewIncome', formatMoney(diff), formatDateByLang(prevEntry.date));
+        previewEl.className = 'font-semibold text-[color:var(--tint)] tabular-nums';
+      } else {
+        previewEl.textContent = t('previewNoChange', formatMoney(0));
+        previewEl.className = 'font-semibold text-[color:var(--label2)] tabular-nums';
+      }
+    }
+
+    let cloudApi = null;
+    let unsubscribeRoom = null;
+
+    async function persistState(nextState = state) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_PREFIX + activeRoomId, JSON.stringify(nextState));
+      } catch (e) {}
+
+      if (!cloudApi) return;
+
+      try {
+        const { db, doc, setDoc } = cloudApi;
+        await setDoc(doc(db, 'shared_budgets', activeRoomId), {
+          lang: nextState.lang,
+          currency: nextState.currency,
+          members: nextState.members,
+          profiles: nextState.profiles,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        setSyncStatus(true);
+      } catch (err) {
+        console.error('Ошибка записи в Firestore:', err);
+        setSyncStatus(false, `${err.code || err.message}`);
+      }
+    }
+
+    // Подтверждение с кнопками на языке приложения (нативные кнопки Telegram берут язык самого Telegram)
+    function askConfirm(message, confirmLabel) {
+      return new Promise(resolve => {
+        try {
+          if (tg && typeof tg.showPopup === 'function' && (!tg.isVersionAtLeast || tg.isVersionAtLeast('6.2'))) {
+            tg.showPopup({
+              message,
+              buttons: [
+                { id: 'yes', type: 'destructive', text: confirmLabel || t('okBtn') },
+                { id: 'no', type: 'default', text: t('cancelBtn') }
+              ]
+            }, (id) => resolve(id === 'yes'));
+            return;
+          }
+        } catch (e) {}
+        resolve(window.confirm(message));
+      });
+    }
+
+    async function removePartnerFromRoom(partnerId) {
+      if (!partnerId || partnerId === currentUser.id) return;
+      if (activeRoomId !== OWN_ROOM_ID) return; // убирать участников может только хозяин комнаты
+      if (!(await askConfirm(t('confirmRemovePartner'), t('btnConfirmRemove')))) return;
+
+      const nextMembers = (Array.isArray(state.members) ? state.members : []).filter(m => m.id !== partnerId);
+      if (!nextMembers.some(m => m.id === currentUser.id)) {
+        nextMembers.unshift({ id: currentUser.id, username: currentUser.displayTag });
+      }
+
+      state = {
+        ...state,
+        members: nextMembers
+      };
+
+      if (viewMode === 'partner' || viewMode === 'shared') {
+        viewMode = 'mine';
+      }
+
+      renderAll();
+      showToast(t('toastRemovedPartner'), 'info');
+      track('partner_removed');
+
+      try {
+        localStorage.setItem(LOCAL_CACHE_PREFIX + activeRoomId, JSON.stringify(state));
+      } catch (e) {}
+
+      if (!cloudApi) return;
+      try {
+        const { db, doc, updateDoc } = cloudApi;
+        await updateDoc(doc(db, 'shared_budgets', activeRoomId), {
+          members: nextMembers,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus(true);
+      } catch (err) {
+        console.error('Ошибка обновления участников в Firestore:', err);
+        setSyncStatus(false, `${err.code || err.message}`);
+      }
+    }
+
+    // ===== Перенос данных гостя (браузер) в Telegram-аккаунт =====
+    // Ссылка вида t.me/dailylim_bot?startapp=mig_FAM-XXXX_guest_abcde приходит с лендинга.
+    async function migrateGuestData() {
+      try {
+        if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user || !cloudApi) return;
+        const m = String(startParam || '').trim().match(/^mig_(FAM-[A-Z0-9]{16,32})_(guest_[a-z0-9]{3,12})$/);
+        if (!m) return;
+        const { db, doc, getDoc, updateDoc } = cloudApi;
+        const snap = await getDoc(doc(db, 'shared_budgets', m[1]));
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const gp = data.profiles && data.profiles[m[2]];
+        if (!gp || !Array.isArray(gp.entries) || gp.entries.length === 0) return;
+        const doneKey = `payday_migrated_${currentUser.id}_${m[1]}_${gp.entries.length}`;
+        if (localStorage.getItem(doneKey)) return;
+        const prof = JSON.parse(JSON.stringify(gp));
+        prof.id = currentUser.id;
+        prof.username = currentUser.displayTag;
+        prof.linkedGuestId = m[2];
+        await restoreProfileToOwnRoom(prof);
+        localStorage.setItem(doneKey, '1');
+        try {
+          await updateDoc(doc(db, 'shared_budgets', m[1]), {
+            migratedTo: { id: currentUser.id, username: currentUser.displayTag },
+            updatedAt: new Date().toISOString()
+          });
+        } catch (e) {}
+        track('guest_data_migrated', { entries: gp.entries.length });
+      } catch (e) { console.error('Ошибка переноса данных гостя:', e); }
+    }
+
+    // Возвращает мои данные из общей комнаты в мою личную комнату (записи объединяются по датам)
+    async function restoreProfileToOwnRoom(sharedProfile) {
+      if (!sharedProfile) return;
+      const me = currentUser.id;
+      let base = null;
+      let ownRemoteExists = false;
+
+      try {
+        if (cloudApi) {
+          const { db, doc, getDoc } = cloudApi;
+          const snap = await getDoc(doc(db, 'shared_budgets', OWN_ROOM_ID));
+          if (snap.exists()) {
+            ownRemoteExists = true;
+            const d = snap.data();
+            base = d.profiles && d.profiles[me] ? d.profiles[me] : null;
+          }
+        }
+      } catch (e) {}
+
+      const localOwn = loadLocalRoomState(OWN_ROOM_ID);
+      if (!base) base = localOwn.profiles[me];
+
+      const byDate = new Map();
+      (Array.isArray(base.entries) ? base.entries : []).forEach(e => byDate.set(e.date, e));
+      (Array.isArray(sharedProfile.entries) ? sharedProfile.entries : []).forEach(e => byDate.set(e.date, e));
+      const merged = {
+        ...base,
+        ...sharedProfile,
+        entries: [...byDate.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)))
+      };
+
+      localOwn.profiles[me] = merged;
+      try { localStorage.setItem(LOCAL_CACHE_PREFIX + OWN_ROOM_ID, JSON.stringify(localOwn)); } catch (e) {}
+
+      if (cloudApi && ownRemoteExists) {
+        try {
+          const { db, doc, updateDoc } = cloudApi;
+          await updateDoc(doc(db, 'shared_budgets', OWN_ROOM_ID), {
+            [`profiles.${me}`]: merged,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error('Ошибка переноса профиля в личную комнату:', err);
+        }
+      }
+    }
+
+    async function cleanupMyProfileInRoom(roomId, nextMembers) {
+      if (!cloudApi) return;
+      try {
+        const { db, doc, updateDoc, deleteField } = cloudApi;
+        const payload = { [`profiles.${currentUser.id}`]: deleteField(), updatedAt: new Date().toISOString() };
+        if (nextMembers) payload.members = nextMembers;
+        await updateDoc(doc(db, 'shared_budgets', roomId), payload);
+      } catch (err) {
+        console.error('Ошибка очистки профиля в общей комнате:', err);
+      }
+    }
+
+    async function handleRemovedFromRoom(remoteProfile) {
+      const oldRoom = activeRoomId;
+      if (oldRoom === OWN_ROOM_ID) return;
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      const mine = remoteProfile || (state.profiles && state.profiles[currentUser.id]) || null;
+      const copy = mine ? JSON.parse(JSON.stringify(mine)) : null;
+      await restoreProfileToOwnRoom(copy);
+      await cleanupMyProfileInRoom(oldRoom, null);
+      try { localStorage.removeItem(LOCAL_CACHE_PREFIX + oldRoom); } catch (e) {}
+      viewMode = 'mine';
+      await connectRoom(OWN_ROOM_ID);
+      showToast(t('toastKickedFromRoom'), 'info');
+      track('removed_from_room');
+    }
+
+    async function leaveSharedRoom() {
+      const oldRoom = activeRoomId;
+      if (oldRoom === OWN_ROOM_ID) return;
+      const nextMembers = (Array.isArray(state.members) ? state.members : []).filter(m => m.id !== currentUser.id);
+      const mine = JSON.parse(JSON.stringify(ensureMyProfile(state)));
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      await restoreProfileToOwnRoom(mine);
+      await cleanupMyProfileInRoom(oldRoom, nextMembers);
+      try { localStorage.removeItem(LOCAL_CACHE_PREFIX + oldRoom); } catch (e) {}
+      viewMode = 'mine';
+      await connectRoom(OWN_ROOM_ID);
+      track('room_left');
+    }
+
+    async function connectRoom(roomId, seedProfile = null, allowJoin = false) {
+      activeRoomId = roomId;
+      localStorage.setItem(ACTIVE_ROOM_KEY, activeRoomId);
+      cloudSet('active_room', activeRoomId);
+      state = loadLocalRoomState(activeRoomId);
+      renderAll();
+
+      if (!cloudApi) return;
+
+      const { db, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion } = cloudApi;
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      const roomRef = doc(db, 'shared_budgets', activeRoomId);
+      let wasRemoved = false;
+      let removedProfile = null;
+
+      try {
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          await setDoc(roomRef, state);
+        } else {
+          const data = snap.data();
+          const members = Array.isArray(data.members) ? data.members : [];
+          if (!members.some(m => m.id === currentUser.id) && !allowJoin && roomId !== OWN_ROOM_ID) {
+            // Меня убрали из этой комнаты, пока приложение было закрыто: заново не добавляемся
+            wasRemoved = true;
+            removedProfile = (data.profiles && data.profiles[currentUser.id]) ? data.profiles[currentUser.id] : null;
+          } else if (!members.some(m => m.id === currentUser.id)) {
+            // Объединение: переносим мой профиль (записи, дата зарплаты, резерв) в общую комнату
+            if (seedProfile) {
+              state.profiles = state.profiles || {};
+              state.profiles[currentUser.id] = JSON.parse(JSON.stringify(seedProfile));
+            }
+            await updateDoc(roomRef, {
+              members: arrayUnion({ id: currentUser.id, username: currentUser.displayTag }),
+              [`profiles.${currentUser.id}`]: ensureMyProfile(state)
+            });
+          }
+        }
+        setSyncStatus(true);
+      } catch (err) {
+        console.error('Ошибка доступа к Firestore:', err);
+        setSyncStatus(false, `${err.code || err.message}`);
+        return;
+      }
+
+      if (wasRemoved) {
+        await handleRemovedFromRoom(removedProfile);
+        return;
+      }
+
+      unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snapshot) => {
+          setSyncStatus(true);
+          if (!snapshot.exists()) return;
+          const data = snapshot.data();
+          if (activeRoomId !== OWN_ROOM_ID && Array.isArray(data.members) && data.members.length > 0
+              && !data.members.some(m => m.id === currentUser.id)) {
+            handleRemovedFromRoom(data.profiles && data.profiles[currentUser.id] ? data.profiles[currentUser.id] : null);
+            return;
+          }
+          const myLocal = ensureMyProfile(state);
+          const remoteProfiles = (data.profiles && typeof data.profiles === 'object') ? data.profiles : {};
+          const remoteMembers = Array.isArray(data.members) && data.members.length > 0
+            ? data.members
+            : [{ id: currentUser.id, username: currentUser.displayTag }];
+
+          state = {
+            lang: getResolvedPreferredLang(data.lang || state.lang),
+            currency: data.currency || { mode: 'UAH', symbol: '₴', code: 'UAH' },
+            members: remoteMembers,
+            profiles: {
+              ...remoteProfiles,
+              [currentUser.id]: remoteProfiles[currentUser.id] || myLocal
+            }
+          };
+          ensureMyProfile(state);
+
+          const hasPartnerNow = state.members.some(m => m.id !== currentUser.id);
+          if (!hasPartnerNow && (viewMode === 'partner' || viewMode === 'shared')) {
+            viewMode = 'mine';
+          }
+
+          try {
+            localStorage.setItem(LOCAL_CACHE_PREFIX + activeRoomId, JSON.stringify(state));
+          } catch (e) {}
+          renderAll();
+        },
+        (err) => {
+          setSyncStatus(false, `${err.code || err.message}`);
+        }
+      );
+    }
+
+    document.getElementById('okSavedModalBtn').addEventListener('click', closeSavedModal);
+
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.getAttribute('data-view-mode') || 'mine';
+        track('view_mode_changed', { mode: viewMode });
+        renderAll();
+      });
+    });
+
+    document.getElementById('btnDeveloperLink').addEventListener('click', (e) => {
+      if (tg && tg.openTelegramLink) {
+        e.preventDefault();
+        tg.openTelegramLink(DEVELOPER_TG_URL);
+      }
+    });
+
+    document.getElementById('dateInput').value = TODAY_ISO;
+    document.getElementById('dateInput').addEventListener('change', updatePreviewDelta);
+    document.getElementById('balanceInput').addEventListener('input', updatePreviewDelta);
+    document.getElementById('btnDismissKeyboard').addEventListener('click', () => {
+      const el = document.activeElement;
+      if (el && typeof el.blur === 'function') el.blur();
+      document.getElementById('balanceInput').blur();
+    });
+
+    document.getElementById('entryForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const myProfile = ensureMyProfile(state);
+      const balanceInput = document.getElementById('balanceInput');
+      const dateInput = document.getElementById('dateInput');
+      const noteInput = document.getElementById('noteInput');
+
+      const rawBalance = balanceInput.value.trim();
+      const numBalance = Number(rawBalance);
+      const dateVal = dateInput.value || TODAY_ISO;
+      const noteVal = (noteInput.value || '').trim();
+
+      if (rawBalance === '' || !Number.isFinite(numBalance) || numBalance < 0) {
+        showToast(t('toastInvalidBalance'), 'error');
+        balanceInput.focus();
+        return;
+      }
+
+      const existingIndex = myProfile.entries.findIndex(item => item.date === dateVal);
+      const isUpdate = existingIndex >= 0;
+      if (isUpdate) {
+        myProfile.entries[existingIndex] = {
+          ...myProfile.entries[existingIndex],
+          balance: numBalance,
+          note: noteVal,
+          updatedBy: currentUser.displayTag
+        };
+      } else {
+        myProfile.entries.push({
+          id: `entry-${currentUser.id}-${dateVal}-${Date.now()}`,
+          date: dateVal,
+          balance: numBalance,
+          note: noteVal,
+          updatedBy: currentUser.displayTag
+        });
+      }
+
+      if (tg && tg.HapticFeedback) {
+        try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+      }
+
+      balanceInput.value = '';
+      noteInput.value = '';
+      journalMonth = String(dateVal).slice(0, 7);
+      renderAll();
+      openSavedModal(dateVal, numBalance, isUpdate);
+      triggerDirectLinkOnSave();
+      track('entry_saved', { is_update: isUpdate ? 1 : 0 });
+      track('ad_triggered');
+      await persistState(state);
+    });
+
+    async function deleteMyEntry(id) {
+      if (!id) return;
+      const myProfile = ensureMyProfile(state);
+      myProfile.entries = myProfile.entries.filter(item => item.id !== id);
+      renderAll();
+      showToast(t('toastDeletedEntry'), 'info');
+      track('entry_deleted');
+      await persistState(state);
+    }
+
+    async function handleSettingsChange() {
+      const myProfile = ensureMyProfile(state);
+      const paydayInput = document.getElementById('paydayInput');
+      const reserveInput = document.getElementById('reserveInput');
+      if (paydayInput && /^\d{4}-\d{2}-\d{2}$/.test(paydayInput.value)) myProfile.paydayDate = paydayInput.value;
+      if (reserveInput) {
+        const resVal = Number(reserveInput.value);
+        myProfile.reserve = Number.isFinite(resVal) && resVal >= 0 ? resVal : 0;
+      }
+      renderAll();
+      await persistState(state);
+    }
+
+    document.getElementById('paydayInput').addEventListener('change', handleSettingsChange);
+    document.getElementById('reserveInput').addEventListener('input', handleSettingsChange);
+
+    document.getElementById('headerLangSelect').addEventListener('change', async (e) => {
+      const chosen = normalizeLang(e.target.value);
+      localStorage.setItem(MANUAL_LANG_KEY, chosen);
+      track('lang_changed', { lang: chosen });
+      state.lang = chosen;
+      renderAll();
+      await persistState(state);
+    });
+
+    document.getElementById('headerCurrencySelect').addEventListener('change', async (e) => {
+      const preset = CURRENCY_PRESETS[e.target.value] || CURRENCY_PRESETS.UAH;
+      track('currency_changed', { currency: preset.code });
+      state.currency = { mode: preset.code, symbol: preset.symbol, code: preset.code };
+      renderAll();
+      await persistState(state);
+    });
+
+    document.getElementById('btnDonate').addEventListener('click', (e) => {
+      track('donate_click');
+      if (tg && typeof tg.openLink === 'function') {
+        e.preventDefault();
+        try { tg.openLink('https://donatello.to/daily_limit'); } catch (err) { window.open('https://donatello.to/daily_limit', '_blank', 'noopener,noreferrer'); }
+      }
+    });
+
+    function shiftJournalMonth(delta) {
+      const base = journalMonth || TODAY_ISO.slice(0, 7);
+      const [y, m] = base.split('-').map(Number);
+      const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+      journalMonth = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      renderAll();
+    }
+    document.getElementById('journalPrevMonth').addEventListener('click', () => shiftJournalMonth(-1));
+    document.getElementById('journalNextMonth').addEventListener('click', () => shiftJournalMonth(1));
+
+    document.getElementById('criticalLaterBtn').addEventListener('click', closeCriticalAlert);
+    document.getElementById('criticalOpenBtn').addEventListener('click', () => { track('critical_alert_open_analytics'); closeCriticalAlert(); openAnalytics(); });
+    document.querySelectorAll('.tab[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+    document.getElementById('btnAddEntry').addEventListener('click', openEntrySheet);
+    document.getElementById('btnCloseEntrySheet').addEventListener('click', closeEntrySheet);
+    document.getElementById('entrySheetModal').addEventListener('click', (e) => { if (e.target.id === 'entrySheetModal') closeEntrySheet(); });
+    document.querySelectorAll('[data-proxy-click]').forEach(el => el.addEventListener('click', () => document.getElementById(el.getAttribute('data-proxy-click')).click()));
+
+    document.getElementById('btnOpenShare').addEventListener('click', () => {
+      track('share_opened');
+      document.getElementById('shareModal').classList.remove('hidden');
+      document.getElementById('shareModal').classList.add('flex');
+    });
+    document.getElementById('closeShareModalBtn').addEventListener('click', () => {
+      document.getElementById('shareModal').classList.add('hidden');
+      document.getElementById('shareModal').classList.remove('flex');
+    });
+    document.getElementById('btnCopyRoomCode').addEventListener('click', () => {
+      navigator.clipboard.writeText(activeRoomId);
+      showToast(t('toastCodeCopied'), 'success');
+    });
+    document.getElementById('btnShareTgLink').addEventListener('click', () => {
+      const inviteUrl = `https://t.me/${TELEGRAM_BOT_USERNAME}?startapp=${encodeURIComponent(activeRoomId)}`;
+      const shareText = t('inviteShareText', activeRoomId);
+      const tgShareLink = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(shareText)}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(tgShareLink);
+      else window.open(tgShareLink, '_blank');
+    });
+
+    document.getElementById('joinRoomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cleanCode = String(document.getElementById('partnerRoomInput').value || '').trim().toUpperCase();
+      if (!/^FAM-[A-Z0-9]{16,32}$/.test(cleanCode)) {
+        showToast(t('toastRoomNotFound'), 'error');
+        return;
+      }
+      if (!cloudApi) {
+        showToast(t('toastNoCloud'), 'error');
+        return;
+      }
+      try {
+        const snap = await cloudApi.getDoc(cloudApi.doc(cloudApi.db, 'shared_budgets', cleanCode));
+        if (!snap.exists()) {
+          showToast(t('toastRoomNotFound'), 'error');
+          return;
+        }
+        document.getElementById('shareModal').classList.add('hidden');
+        document.getElementById('shareModal').classList.remove('flex');
+        if (cleanCode === activeRoomId) return;
+        if (activeRoomId !== OWN_ROOM_ID) await leaveSharedRoom();
+        const seed = JSON.parse(JSON.stringify(ensureMyProfile(state)));
+        await connectRoom(cleanCode, seed, true);
+        showToast(t('toastJoinedRoom'), 'success');
+        track('room_joined');
+      } catch (err) {
+        showToast(t('toastRoomNotFound'), 'error');
+      }
+    });
+
+    document.getElementById('btnLeaveSharedRoom').addEventListener('click', async () => {
+      if (!(await askConfirm(t('confirmLeaveRoom'), t('btnConfirmLeave')))) return;
+      document.getElementById('shareModal').classList.add('hidden');
+      document.getElementById('shareModal').classList.remove('flex');
+      await leaveSharedRoom();
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmModal').classList.add('flex');
+    });
+    document.getElementById('cancelClearBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+    });
+    document.getElementById('confirmClearBtn').addEventListener('click', async () => {
+      const myProfile = ensureMyProfile(state);
+      myProfile.entries = [];
+      myProfile.reserve = 0;
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      renderAll();
+      showToast(t('toastCleared'), 'info');
+      track('log_cleared');
+      await persistState(state);
+    });
+
+    renderAll();
+
+    (async () => {
+      try {
+        const [{ initializeApp }, { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, deleteField }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+        cloudApi = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, deleteField };
+        initAnalytics(app);
+        const openedByInvite = /^FAM-[A-Z0-9]{16,32}$/.test(invitedRoom) && activeRoomId === invitedRoom && activeRoomId !== OWN_ROOM_ID;
+        let inviteSeed = null;
+        if (openedByInvite) {
+          try { inviteSeed = JSON.parse(JSON.stringify(loadLocalRoomState(OWN_ROOM_ID).profiles[currentUser.id])); } catch (e) {}
+        }
+        await migrateGuestData();
+        await connectRoom(activeRoomId, inviteSeed, openedByInvite);
+        setTimeout(maybeShowCriticalAlert, 2000);
+      } catch (err) {
+        console.error('Ошибка загрузки Firebase SDK:', err);
+        setSyncStatus(false, `SDK: ${err.message}`);
+      }
+    })();
+  </script>
+  <script>
+    /* Восстановление ключа комнаты из облака Telegram (CloudStorage) на новом устройстве.
+       Если на этом устройстве ключ уже есть — ничего не трогаем и стартуем сразу. */
+    (function () {
+      var started = false;
+      function start() {
+        if (started) return;
+        started = true;
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.textContent = document.getElementById('appSource').textContent;
+        document.body.appendChild(s);
+      }
+      try {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        var cloud = tg && tg.CloudStorage;
+        var okVersion = !tg || !tg.isVersionAtLeast || tg.isVersionAtLeast('6.9');
+        if (!user || !cloud || !okVersion) { start(); return; }
+
+        var RE = /^FAM-[A-Z0-9]{16,32}$/;
+        var secretKey = 'payday_secret_room_v2_' + user.id;
+        var activeKey = 'payday_tg_active_room_v2_' + user.id;
+        var have = localStorage.getItem(secretKey);
+        if (have && RE.test(have)) { start(); return; }
+
+        var timer = setTimeout(start, 2000); /* страховка: не зависаем, если облако не ответило */
+        cloud.getItem('room_key', function (err, val) {
+          if (started) return;
+          try {
+            if (!err && val && RE.test(val)) {
+              localStorage.setItem(secretKey, val);
+              if (!localStorage.getItem(activeKey)) {
+                cloud.getItem('active_room', function (e2, v2) {
+                  if (started) return;
+                  try { if (!e2 && v2 && RE.test(v2)) localStorage.setItem(activeKey, v2); } catch (x) {}
+                  clearTimeout(timer); start();
+                });
+                return;
+              }
+            }
+          } catch (x) {}
+          clearTimeout(timer); start();
+        });
+      } catch (e) { start(); }
+    })();
+  </script>
+</body>
+</html>
