@@ -345,6 +345,12 @@
   </header>
 
   <div id="toastContainer"></div>
+<div id="botBanner" style="display:none;padding:12px 16px 0;max-width:640px;margin:0 auto">
+  <a id="botBtn" href="https://t.me/dailylim_bot" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#04110c;font-weight:700;font-size:15px;padding:13px 16px;border-radius:16px;background:linear-gradient(90deg,#34d399,#38bdf8);box-shadow:0 8px 24px -8px rgba(16,185,129,.55)">
+    <span id="botBtnT">✈️ Добавить бота в Telegram</span><span id="botBtnS" style="display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px"></span>
+  </a>
+</div>
+
 
   <main class="app">
 
@@ -3129,5 +3135,65 @@
       } catch (e) { start(); }
     })();
   </script>
+<script>
+/* Предзаполнение остатка из ссылки с лендинга: /app/?balance=11150 */
+(function () {
+  try {
+    var v = new URLSearchParams(location.search).get('balance');
+    if (!v || !/^\d{1,9}$/.test(v)) return;
+    function fill() {
+      var el = document.getElementById('balanceInput');
+      if (!el || el.value) return;
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    setTimeout(fill, 1200);
+    setTimeout(fill, 2800);
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Кнопка «Добавить бота в Telegram» — только в браузере, не внутри Telegram */
+(function () {
+  try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initData) return;
+    var T = { ru: 'Добавить бота в Telegram', uk: 'Додати бота в Telegram', en: 'Add the bot to Telegram' };
+    var S = { ru: 'Ваши данные перенесутся автоматически', uk: 'Ваші дані перенесуться автоматично', en: 'Your data will move over automatically' };
+    var wrap = document.getElementById('botBanner'), a = document.getElementById('botBtn');
+    if (!wrap || !a) return;
+    function lang() {
+      var m = null;
+      try { m = localStorage.getItem('payday_manual_lang_v1_' + localStorage.getItem('tg_fallback_uid')); } catch (e) {}
+      if (m === 'ru' || m === 'uk' || m === 'en') return m;
+      var n = String(navigator.language || 'ru').slice(0, 2).toLowerCase();
+      if (n === 'ua') n = 'uk';
+      return T[n] ? n : 'ru';
+    }
+    function href() {
+      var b = 'https://t.me/dailylim_bot';
+      try {
+        var g = localStorage.getItem('tg_fallback_uid');
+        if (g && /^guest_[a-z0-9]{3,12}$/.test(g)) {
+          var r = localStorage.getItem('payday_secret_room_v2_' + g);
+          if (r && /^FAM-[A-Z0-9]{16,32}$/.test(r)) return b + '?startapp=mig_' + r + '_' + g;
+        }
+      } catch (e) {}
+      return b;
+    }
+    function render() {
+      var l = lang();
+      document.getElementById('botBtnT').textContent = '✈️ ' + T[l];
+      document.getElementById('botBtnS').textContent = S[l];
+    }
+    a.addEventListener('click', function () { a.href = href(); });
+    document.addEventListener('change', function () { setTimeout(render, 80); });
+    render();
+    wrap.style.display = 'block';
+  } catch (e) {}
+})();
+</script>
+
 </body>
 </html>
