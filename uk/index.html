@@ -178,7 +178,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:
 <script>try{var w=window.Telegram&&Telegram.WebApp;if(w&&w.initData)location.replace("/app/"+location.search+location.hash)}catch(e){}</script>
 <!-- Google Analytics (same property as the app) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E35Z1HC4YT"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-E35Z1HC4YT");</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());var _rf=null;try{_rf=new URLSearchParams(location.search).get("_ref")}catch(e){}gtag("config","G-E35Z1HC4YT",_rf?{page_referrer:_rf}:{});try{if(_rf){var _u=new URL(location.href);_u.searchParams.delete("_ref");history.replaceState(null,"",_u.pathname+_u.search+_u.hash)}}catch(e){}</script>
 </head>
 <body>
 <div class="orb o1"></div><div class="orb o2"></div>
@@ -316,7 +316,7 @@ function upd(){
 }
 $("ev").oninput=function(){touched=true;$("rg").value=this.value;upd()};
 $("rg").oninput=function(){touched=true;$("ev").value=this.value;upd()};
-document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.onclick=function(){try{localStorage.setItem("lang",b.dataset.l)}catch(e){}if(b.dataset.l!==document.documentElement.lang)location.href="/"+b.dataset.l+"/"+location.search}});
+document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.onclick=function(){var nl=b.dataset.l;try{localStorage.setItem("lang",nl)}catch(e){}if(nl===document.documentElement.lang)return;var done=false;function go(){if(done)return;done=true;location.href="/"+nl+"/"+location.search}track("lp_lang_change",{from:document.documentElement.lang,lang:nl,event_callback:go});setTimeout(go,350)}});
 $("th").onclick=function(){var r=document.documentElement,d=r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.theme=d==="dark"?"light":"dark"};
 addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;$("prog").style.width=(m>0?h.scrollTop/m*100:0)+"%";$("stk").classList.toggle("show",h.scrollTop>420)},{passive:true});
 document.querySelectorAll(".q").forEach(function(q){q.onclick=function(){
@@ -337,15 +337,14 @@ function track(n,p){p=p||{};try{
 function place(a){return a.classList.contains("sticky")?"sticky":a.closest("nav")?"nav":a.closest(".hero")?"hero":a.closest(".lock")?"demo":a.closest("#support")?"support_block":a.closest("#feat")?"features":"other"}
 function botHref(){var b="https://t.me/dailylim_bot";try{var g=localStorage.getItem("tg_fallback_uid");if(g&&/^guest_[a-z0-9]{3,12}$/.test(g)){var r=localStorage.getItem("payday_secret_room_v2_"+g);if(r&&/^FAM-[A-Z0-9]{16,32}$/.test(r))return b+"?startapp=mig_"+r+"_"+g}}catch(e){}return b}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;if(a.classList.contains("bot"))a.href=botHref();
- if(a.href.indexOf("t.me/dailylim_bot")>-1)track("open_bot",{place:place(a),lang:L,migrate:a.href.indexOf("startapp=mig_")>-1?1:0});
- else if(a.href.indexOf("donatello.to")>-1)track("donate_click",{place:place(a),lang:L})
- else if(a.getAttribute("href")==="#appwrap")track("open_web",{place:place(a),lang:L})
- else if((a.getAttribute("href")||"").indexOf("/app/")===0)track("open_app_fullscreen",{lang:L})});
-document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.addEventListener("click",function(){track("lang_change",{lang:b.dataset.l})})});
-document.querySelectorAll(".q").forEach(function(q){q.addEventListener("click",function(){track("faq_open",{question:q.textContent.slice(0,60)})})});
-var demoOnce=false;["ev","rg"].forEach(function(i){$(i).addEventListener("input",function(){if(!demoOnce){demoOnce=true;track("demo_used")}})});
-var depth={};addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;if(m<=0)return;var p=h.scrollTop/m*100;[25,50,75,100].forEach(function(d){if(p>=d-1&&!depth[d]){depth[d]=1;track("scroll_depth",{percent:d})}})},{passive:true});
-track("landing_view",{lang:"uk"});
+ if(a.href.indexOf("t.me/dailylim_bot")>-1)track("lp_open_bot",{place:place(a),lang:L,migrate:a.href.indexOf("startapp=mig_")>-1?1:0});
+ else if(a.href.indexOf("donatello.to")>-1)track("lp_donate_click",{place:place(a),lang:L})
+ else if((a.getAttribute("href")||"").indexOf("/app/")===0)track("lp_save_click",{lang:L,has_amount:(a.getAttribute("href")||"").indexOf("balance=")>-1?1:0})});
+
+document.querySelectorAll(".q").forEach(function(q){q.addEventListener("click",function(){if(q.closest(".it").classList.contains("open"))track("lp_faq_open",{question:q.textContent.slice(0,60)})})});
+var demoOnce=false;["ev","rg"].forEach(function(i){$(i).addEventListener("input",function(){if(!demoOnce){demoOnce=true;track("lp_demo_used")}})});
+var depth={};addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;if(m<=0)return;var p=h.scrollTop/m*100;[25,50,75,100].forEach(function(d){if(p>=d-1&&!depth[d]){depth[d]=1;track("lp_scroll",{percent:d})}})},{passive:true});
+track("lp_view",{lang:"uk",device_lang:String(navigator.language||"").slice(0,2).toLowerCase()});
 setLang("uk",false);
 </script>
 </body>

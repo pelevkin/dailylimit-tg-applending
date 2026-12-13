@@ -777,6 +777,7 @@
     // Отправляются только названия действий и безопасные параметры. Суммы, заметки, имена и сам Telegram-id не передаются.
     let gaApi = null;
     const gaQueue = [];
+    window.__track = track;
     function track(name, params) {
       try {
         if (gaApi) gaApi.logEvent(gaApi.analytics, name, params || {});
@@ -3136,21 +3137,31 @@
     })();
   </script>
 <script>
-/* Предзаполнение остатка из ссылки с лендинга: /app/?balance=11150 */
+/* Ссылка с лендинга: /app/?balance=11150 — открываем вечерний ввод и подставляем сумму */
 (function () {
   try {
     var v = new URLSearchParams(location.search).get('balance');
     if (!v || !/^\d{1,9}$/.test(v)) return;
-    var scrolled = false;
-    function fill() {
-      var el = document.getElementById('balanceInput');
-      if (!el) return;
-      if (!el.value) el.value = v;
-      if (el.value !== v) return;
+    var tries = 0, done = false;
+    function next() { if (++tries < 25) setTimeout(attempt, 600); }
+    function attempt() {
+      if (done) return;
+      var m = document.getElementById('entrySheetModal'),
+          btn = document.getElementById('btnAddEntry'),
+          el = document.getElementById('balanceInput');
+      if (!m || !btn || !el) return next();
+      if (m.classList.contains('hidden')) btn.click();
+      if (m.classList.contains('hidden')) return next();
+      done = true;
+      el.value = v;
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      if (!scrolled) { scrolled = true; try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+      setTimeout(function () {
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        try { el.focus(); if (el.select) el.select(); } catch (e) {}
+      }, 400);
     }
-    [800, 1800, 3500, 6000].forEach(function (ms) { setTimeout(fill, ms); });
+    setTimeout(attempt, 900);
   } catch (e) {}
 })();
 </script>
@@ -3188,7 +3199,7 @@
       document.getElementById('botBtnT').textContent = '✈️ ' + T[l];
       document.getElementById('botBtnS').textContent = S[l];
     }
-    a.addEventListener('click', function () { a.href = href(); });
+    a.addEventListener('click', function () { a.href = href(); try { if (window.__track) window.__track('add_bot_click', { place: 'app_banner', migrate: a.href.indexOf('startapp=mig_') > -1 ? 1 : 0 }); } catch (e) {} });
     document.addEventListener('change', function () { setTimeout(render, 80); });
     render();
     wrap.style.display = 'block';

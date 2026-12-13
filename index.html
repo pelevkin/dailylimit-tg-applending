@@ -13,4 +13,4 @@
 <script>(function(){try{var w=window.Telegram&&Telegram.WebApp;if(w&&w.initData){location.replace("/app/"+location.search+location.hash);return}}catch(e){}var L=null;try{L=localStorage.getItem("lang")}catch(e){}
 if(!/^(ru|uk|en)$/.test(L||"")){L="en";var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
 for(var i=0;i<ls.length;i++){var n=String(ls[i]).toLowerCase().slice(0,2);if(n==="ua")n="uk";if(/^(ru|uk|en)$/.test(n)){L=n;break}}}
-location.replace("/"+L+"/"+location.search+location.hash)})();</script></body></html>
+var q=location.search,rf=document.referrer;if(rf&&rf.indexOf(location.origin)!==0){q+=(q?"&":"?")+"_ref="+encodeURIComponent(rf)}location.replace("/"+L+"/"+q+location.hash)})();</script></body></html>
