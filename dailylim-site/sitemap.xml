@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://dailylim.click/ru/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dailylim.click/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://dailylim.click/uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dailylim.click/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dailylim.click/"/>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://dailylim.click/uk/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dailylim.click/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://dailylim.click/uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dailylim.click/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dailylim.click/"/>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+  <url>
+    <loc>https://dailylim.click/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://dailylim.click/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://dailylim.click/uk/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dailylim.click/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dailylim.click/"/>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+</urlset>

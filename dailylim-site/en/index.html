@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Limit — daily spending limit until payday in Telegram</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3f1;--card:rgba(255,255,255,.94);--tx:#0b1411;--mut:#3d4b46;--bd:#bccbc5;--em:#047857;--sky:#0369a1;--bad:#be123c;--warn:#b45309;--in:#e3ece9;--g1:#059669;--g2:#0284c7;--g3:#10b981;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07090f;--card:rgba(15,20,32,.86);--tx:#f4f6fb;--mut:#98a3b8;--bd:rgba(255,255,255,.09);--in:rgba(255,255,255,.05);--em:#34d399;--sky:#38bdf8;--bad:#f43f5e;--warn:#f59e0b;--g1:#10b981;--g2:#0ea5e9;--g3:#6ee7b7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#07090f;--card:rgba(15,20,32,.86);--tx:#f4f6fb;--mut:#98a3b8;--bd:rgba(255,255,255,.09);--in:rgba(255,255,255,.05);--em:#34d399;--sky:#38bdf8;--bad:#f43f5e;--warn:#f59e0b;--g1:#10b981;--g2:#0ea5e9;--g3:#6ee7b7;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);z-index:-1;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.o1{width:min(500px,90vw);height:min(500px,90vw);top:-120px;left:-10%;background:var(--em);opacity:.2}
+.o2{width:min(460px,85vw);height:min(460px,85vw);top:30%;right:-12%;background:var(--sky);opacity:.16;animation-delay:-8s}
+@keyframes fl{to{transform:translate(30px,40px) scale(1.1)}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-weight:800;font-size:19px;white-space:nowrap}
+.links{display:flex;gap:18px;color:var(--mut);font-size:14px}
+.links a{color:inherit;text-decoration:none;transition:.2s}.links a:hover{color:var(--tx)}
+.ctl{display:flex;gap:6px}
+.ctl button{background:var(--card);color:var(--mut);border:1px solid var(--bd);border-radius:10px;padding:6px 9px;font:600 12px inherit;cursor:pointer;transition:.2s}
+.ctl button.on,.ctl button:hover{color:var(--em);border-color:var(--em)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:40px 0 60px}
+.badge{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--in);border:1px solid var(--bd);color:var(--em);font-size:13px;font-weight:600;margin-bottom:18px}
+h1{font-size:clamp(32px,5.4vw,56px);line-height:1.08;margin:0 0 16px;letter-spacing:-.025em;font-weight:800}
+.sh{background:linear-gradient(100deg,var(--g1),var(--g2),var(--g3),var(--g2),var(--g1));background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gf 7s linear infinite}
+@keyframes gf{to{background-position:220% center}}
+.sub{color:var(--mut);font-size:17px;max-width:500px;margin:0 0 26px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;gap:9px;align-items:center;justify-content:center;border:0;cursor:pointer;font:700 16px inherit;text-decoration:none;color:#04110c;background:linear-gradient(90deg,#34d399,#38bdf8);padding:15px 24px;border-radius:14px;transition:.25s;position:relative}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn.p::after{content:"";position:absolute;inset:0;border-radius:14px;animation:pl 2.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%,100%{box-shadow:0 0 0 16px transparent}}
+.btn.g{background:var(--in);color:var(--tx);border:1px solid var(--bd)}
+.note{color:var(--em);font-size:13px;font-weight:500;margin-top:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:.25s;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;opacity:0;transition:.3s;pointer-events:none;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(16,185,129,.14),transparent 70%)}
+.card:hover::before{opacity:1}
+.hov:hover{transform:translateY(-5px);border-color:var(--em)}
+.sim{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sky)}
+.sim h2{font-size:18px;margin:4px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--in);border-radius:14px;padding:12px}
+.kpi small{color:var(--mut);font-size:12px;display:block}.kpi b{font-size:20px;font-variant-numeric:tabular-nums}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+label{display:block;font-size:11px;color:var(--mut);margin-bottom:4px}
+input[type=number]{width:100%;background:var(--in);border:1px solid var(--bd);border-radius:11px;padding:10px;font:600 16px inherit;color:var(--tx);outline:0;transition:.2s}
+input:focus{border-color:var(--em)}
+.ev{border:1px solid var(--em);border-radius:16px;padding:12px;background:rgba(16,185,129,.07)}
+.ev .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px}
+.ev .h button{background:none;border:1px solid var(--bd);color:var(--mut);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--em);margin:10px 0 0}
+.res{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.res b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;transition:color .2s}
+.dl{padding:4px 10px;border-radius:10px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:9px;background:var(--in);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:4%;border-radius:9px;transition:width .3s,background .3s}
+.pace{font-size:12px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between}
+section{padding:54px 0}
+h2.s{font-size:clamp(25px,4vw,36px);margin:6px 0 10px;letter-spacing:-.015em}
+.lead{color:var(--mut);margin:0 0 32px;max-width:600px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;counter-reset:s}
+.steps .card{counter-increment:s}
+.steps .card::after{content:counter(s);position:absolute;top:14px;right:18px;font-size:54px;font-weight:800;opacity:.1;line-height:1}
+.ic{font-size:30px;margin-bottom:8px;display:inline-block;transform-origin:left center;transition:transform .3s;line-height:1}
+.card:hover .ic{transform:scale(1.15)}
+@keyframes ic{50%{transform:translateY(-4px) rotate(-6deg)}}
+.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--mut);font-size:14.5px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bento .big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+.big h3{font-size:22px}.big a{margin-top:18px;align-self:flex-start}
+.faq{display:grid;gap:10px;max-width:760px}
+.q{width:100%;text-align:left;background:none;border:0;color:var(--tx);font:700 15.5px inherit;display:flex;justify-content:space-between;gap:12px;padding:16px;cursor:pointer}
+.q::after{content:"+";font-size:22px;color:var(--em);transition:.3s}
+.it.open .q::after{transform:rotate(45deg)}
+.a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.it.open .a{grid-template-rows:1fr}
+.a p{overflow:hidden;margin:0;padding:0 16px;color:var(--mut);font-size:14.5px}
+.it.open .a p{padding-bottom:16px}
+.it{padding:0}
+.don{text-align:center;padding:46px 20px;background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(14,165,233,.2))}
+.don p{max-width:520px;margin:0 auto 22px;color:var(--mut)}
+.heart{display:inline-block;animation:hb 1.3s infinite}
+@keyframes hb{20%{transform:scale(1.3)}40%{transform:scale(1)}}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mut);font-size:13px;padding:34px 0 28px;border-top:1px solid var(--bd);margin-top:20px}
+.rv{opacity:0;transform:translateY(28px);transition:.7s cubic-bezier(.22,1,.36,1)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-top:20px}.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.links{display:none}}
+@media(max-width:520px){.bento{grid-template-columns:minmax(0,1fr)}.bento .card{grid-column:auto!important;grid-row:auto!important}.bento .big{grid-column:auto;grid-row:auto}.f{grid-template-columns:1fr 1fr}.f div:last-child{grid-column:span 2}.btn{width:100%}}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#34d399,#38bdf8);z-index:20}
+.coin{position:fixed;bottom:-50px;font-size:22px;font-weight:800;color:var(--em);opacity:0;z-index:-1;pointer-events:none;animation:rise 14s linear infinite}
+@keyframes rise{10%{opacity:.55}100%{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+.stats b{font-size:26px;font-weight:800;display:block;font-variant-numeric:tabular-nums}.stats small{color:var(--mut);font-size:13px}
+.sticky{display:none;position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;justify-content:center;gap:8px;align-items:center;padding:15px;border-radius:16px;font-weight:800;text-decoration:none;color:#04110c;background:linear-gradient(90deg,#34d399,#38bdf8);box-shadow:0 12px 30px -8px rgba(16,185,129,.6);transform:translateY(160%);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.sticky.show{transform:none}
+@media(max-width:860px){.sticky{display:flex}body{padding-bottom:84px}}
+.phone{background:var(--card);border:1px solid var(--bd);border-radius:34px;padding:16px 16px 10px;max-width:390px;margin:auto;width:100%;box-shadow:0 30px 70px -30px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pt{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:12px}
+.pill{font-size:11px;font-weight:700;color:var(--em);background:var(--in);border:1px solid var(--bd);padding:4px 10px;border-radius:99px}
+.seg{display:flex;background:var(--in);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg i{flex:1;text-align:center;font-style:normal;font-size:13px;font-weight:600;padding:7px 0;border-radius:9px;color:var(--mut)}
+.seg i.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hc{background:linear-gradient(145deg,rgba(16,185,129,.18),rgba(14,165,233,.14));border:1px solid var(--bd);border-radius:22px;padding:18px}
+.hc small{color:var(--mut);font-size:13px;display:block}
+#tom{display:block;font-size:clamp(30px,8vw,40px);font-weight:800;letter-spacing:-.02em;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.mc{background:var(--in);border-radius:16px;padding:12px;text-align:center}
+.mc small{display:block;font-size:11px;color:var(--mut);margin-bottom:6px}
+.mc em{font-style:normal;font-size:11px;color:var(--mut)}
+.st{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.st b{font-size:19px;font-variant-numeric:tabular-nums}
+.st button{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--em);font-size:18px;line-height:1;cursor:pointer;transition:.15s}
+.st button:active{transform:scale(.85)}
+.ev2{background:var(--in);border-radius:18px;padding:14px}
+.ev2 label{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:8px}
+.inp{display:flex;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:0 14px;transition:.2s}
+.inp:focus-within{border-color:var(--em);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.inp input{border:0;background:none;box-shadow:none;font-size:22px;font-weight:800;padding:12px 0;flex:1;min-width:0}
+.inp span{color:var(--mut);font-weight:700;font-size:18px}
+.chg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+.chg b{color:var(--tx)}
+.dem{font-size:12px;color:var(--mut);text-align:center;margin:10px 0}
+.lock{margin-top:12px;border:1px dashed var(--bd);border-radius:18px;padding:14px;text-align:center;font-size:13px;color:var(--mut);display:grid;gap:12px}
+.lock .btn{width:100%;padding:13px}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid var(--bd);margin-top:12px;padding-top:8px;font-size:18px}
+.tabs span{display:flex;flex-direction:column;align-items:center;opacity:.5;gap:1px}
+.tabs span.on{opacity:1}
+.tabs em{font-style:normal;font-size:10px;font-weight:600}
+.ctl .sup{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;font:600 12px inherit;color:var(--tx);background:linear-gradient(90deg,rgba(52,211,153,.22),rgba(56,189,248,.22));border:1px solid var(--em);border-radius:10px;padding:6px 11px;transition:.2s}
+.ctl .sup:hover{transform:translateY(-2px)}
+@media(max-width:620px){.ctl .sup{display:none}}
+.btn.sm{padding:11px 18px;font-size:14px}
+.links .webl{color:var(--em);font-weight:700}
+.appf{background:var(--card);border:1px solid var(--bd);border-radius:30px;padding:12px;max-width:430px;margin:auto;width:100%;box-shadow:0 30px 70px -30px rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.appbar{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:2px 8px 10px;color:var(--mut)}
+.appbar i{width:8px;height:8px;border-radius:50%;background:var(--em);animation:pl3 1.8s infinite;flex:none}
+@keyframes pl3{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.appbar .full{margin-left:auto;color:var(--em);text-decoration:none;white-space:nowrap}
+.appf iframe{display:block;width:100%;height:min(720px,78vh);border:0;border-radius:20px;background:var(--in)}
+.appnote{padding:60px 20px;text-align:center;color:var(--mut);font-size:14px}
+.appcta{display:grid;gap:8px;margin-top:12px;text-align:center;font-size:13px;color:var(--mut)}
+.appcta .btn{width:100%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+<meta name="description" content="Free Telegram bot: don’t log every purchase, enter your end-of-day balance and Daily Limit recalculates your daily limit until payday.">
+<link rel="canonical" href="https://dailylim.click/en/">
+<link rel="alternate" hreflang="ru" href="https://dailylim.click/ru/">
+<link rel="alternate" hreflang="uk" href="https://dailylim.click/uk/">
+<link rel="alternate" hreflang="en" href="https://dailylim.click/en/">
+<link rel="alternate" hreflang="x-default" href="https://dailylim.click/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#07090f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daily Limit">
+<meta property="og:title" content="Daily Limit — daily spending limit until payday in Telegram">
+<meta property="og:description" content="Free Telegram bot: don’t log every purchase, enter your end-of-day balance and Daily Limit recalculates your daily limit until payday.">
+<meta property="og:url" content="https://dailylim.click/en/">
+<meta property="og:image" content="https://dailylim.click/og-en.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dailylim.click/og-en.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💸%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Daily Limit","url":"https://dailylim.click/en/","applicationCategory":"FinanceApplication","operatingSystem":"Telegram","inLanguage":"en","description":"Free Telegram bot: don’t log every purchase, enter your end-of-day balance and Daily Limit recalculates your daily limit until payday.","offers":{"@type":"Offer","price":"0","priceCurrency":"UAH"}}</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{var w=window.Telegram&&Telegram.WebApp;if(w&&w.initData)location.replace("/app/"+location.search+location.hash)}catch(e){}</script>
+<!-- Google Analytics (same property as the app) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-E35Z1HC4YT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-E35Z1HC4YT");</script>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div id="prog"></div>
+<a class="sticky bot" id="stk" href="https://t.me/dailylim_bot" target="_blank" rel="noopener">✈️ <span data-t="cta">Open in Telegram</span></a>
+<div class="wrap">
+<nav>
+ <div class="logo">💸 Daily Limit</div>
+ <div class="links"><a href="#how" data-t="nHow">How it works</a><a href="#feat" data-t="nFeat">Features</a><a href="#support" data-t="nSup">Support</a><a href="#faq">FAQ</a></div>
+ <div class="ctl"><button data-l="ru">RU</button><button data-l="uk">UK</button><button data-l="en">EN</button><a class="sup" href="https://donatello.to/daily_limit" target="_blank" rel="noopener">☕ <span data-t="gB">Support the project</span></a><button id="th" aria-label="theme">🌓</button></div>
+</nav>
+
+<header class="hero">
+ <div>
+  <span class="badge" data-t="badge">100% free • no subscriptions or trials</span>
+  <h1 data-t="h1">Don’t log every purchase — enter <span class="sh">one total at day’s end</span></h1>
+  <p class="sub" data-t="sub">Just live during the day. In the evening enter your end-of-day balance — Daily Limit recalculates tomorrow’s limit so your money lasts until payday.</p>
+  <div class="row">
+   <a class="btn p bot" href="https://t.me/dailylim_bot" target="_blank" rel="noopener">✈️ <span data-t="cta">Open in Telegram</span></a>
+   <a class="btn g sm" href="https://donatello.to/daily_limit" target="_blank" rel="noopener">☕ <span data-t="gB">Support the project</span></a>
+  </div>
+  <div class="note" data-t="note">✓ Free forever • Works in Telegram and in your browser</div>
+  <div class="stats"><div><b class="cnt" data-t="sv1">5 sec</b><small data-t="sl1">to enter a daily total</small></div><div><b class="cnt" data-t="sv2">100%</b><small data-t="sl2">free forever</small></div><div><b class="cnt" data-t="sv3">1 number</b><small data-t="sl3">instead of 20 receipts</small></div></div>
+ </div>
+ <div class="appf" id="appwrap">
+ <div class="appbar"><i></i><span data-t="liveT">Live app — try it here</span><a class="full" href="/app/" target="_blank" rel="noopener">⤢ <span data-t="full">Full screen</span></a></div>
+ <iframe id="appf" title="Daily Limit" allow="clipboard-write"></iframe>
+ <div class="appnote" id="appnote" hidden data-t="prev">The app will appear here once the site is live on dailylim.click</div>
+ <div class="appcta"><a class="btn p bot" href="https://t.me/dailylim_bot" target="_blank" rel="noopener">✈️ <span data-t="addbot">Add the bot to Telegram</span></a><span data-t="appcta">Everything you enter here moves to Telegram and gets linked to your username.</span></div>
+</div>
+</header>
+
+<section id="how" class="rv">
+ <div class="tag" style="color:var(--em)" data-t="hTag">How it works</div>
+ <h2 class="s" data-t="hT">Three steps — no logging at every turn</h2><p class="lead" data-t="hS">No need to keep a list of twenty tiny purchases. One look in the evening is enough.</p>
+ <div class="steps">
+  <div class="card hov"><span class="ic">🧮</span><h3 data-t="s1h">Set balance and payday</h3><p data-t="s1">Enter how much money you have, days until payday and what to set aside. The bot calculates your daily limit.</p></div>
+  <div class="card hov"><span class="ic">☀️</span><h3 data-t="s2h">Live calmly by day</h3><p data-t="s2">No need to enter every coffee or ride. Just keep your daily target in mind.</p></div>
+  <div class="card hov"><span class="ic">🌙</span><h3 data-t="s3h">Enter one number at night</h3><p data-t="s3">Type your end-of-day balance — tomorrow’s limit updates automatically.</p></div>
+ </div>
+</section>
+
+<section id="feat" class="rv">
+ <div class="tag" data-t="fTag">Why Daily Limit</div>
+ <h2 class="s" data-t="fT">Only what helps you reach payday</h2><p class="lead"></p>
+ <div class="bento">
+  <div class="card hov big"><span class="ic">🎁</span><h3 data-t="b1h">100% free forever</h3><p data-t="b1">No “7 days free, then pay” and no locked features. Open it in Telegram and use everything right away.</p><a class="btn bot" href="https://t.me/dailylim_bot" target="_blank" rel="noopener">🚀 <span data-t="cta2">Start for free</span></a></div>
+  <div class="card hov" style="grid-column:span 2"><span class="ic">⚡</span><h3 data-t="b2h">One total instead of 20 receipts</h3><p data-t="b2">No standing at the till picking categories. Once a day, 5 seconds.</p></div>
+  <div class="card hov"><span class="ic">🏠</span><h3 data-t="b3h">Essentials set aside</h3><p data-t="b3">Rent and bills never mix with your daily limit.</p></div>
+  <div class="card hov"><span class="ic">👫</span><h3 data-t="b4h">For two</h3><p data-t="b4">A shared budget and one daily limit for a couple.</p></div>
+  <div class="card hov" style="grid-column:span 2"><span class="ic">📲</span><h3 data-t="b5h">Right in Telegram</h3><p data-t="b5">Uses no phone storage and needs no sign-up. Opens in a second.</p></div>
+  <div class="card hov" style="grid-column:span 2"><span class="ic">🖥</span><h3 data-t="b6h">On desktop too</h3><p data-t="b6">Can’t or don’t want to use Telegram? Launch the web version right in your browser — on a laptop or phone, nothing to install.</p></div>
+ </div>
+</section>
+
+<section id="support" class="rv">
+ <div class="card don">
+  <span class="badge" data-t="gBadge">Voluntary</span>
+  <h2 class="s"><span class="heart">☕</span> <span data-t="gT">The bot is free — support it if you like</span></h2>
+  <p data-t="gP">Daily Limit is free for everyone. If it helps you calmly reach payday, you can say “thanks” and buy a coffee.</p>
+  <a class="btn" href="https://donatello.to/daily_limit" target="_blank" rel="noopener">💙 <span data-t="gB">Support the project</span></a>
+ </div>
+</section>
+
+<section id="faq" class="rv">
+ <h2 class="s" data-t="qT">FAQ</h2>
+ <div class="faq">
+  <div class="card it"><button class="q" aria-expanded="false" data-t="q1">Is it really completely free?</button><div class="a"><p data-t="a1">Yes, 100%. No subscriptions, hidden limits or trial periods.</p></div></div>
+  <div class="card it"><button class="q" aria-expanded="false" data-t="q2">Do I need to log every small purchase?</button><div class="a"><p data-t="a2">No. Log nothing during the day — enter one total in the evening and tomorrow’s limit recalculates itself.</p></div></div>
+  <div class="card it"><button class="q" aria-expanded="false" data-t="q3">What if I overspend today?</button><div class="a"><p data-t="a3">No problem — the remainder is simply split across the days left until payday, so you instantly see the real number for tomorrow.</p></div></div>
+  <div class="card it"><button class="q" aria-expanded="false" data-t="q4">How does “For two” mode work?</button><div class="a"><p data-t="a4">You and your partner share a budget and see one up-to-date daily limit.</p></div></div>
+  <div class="card it"><button class="q" aria-expanded="false" data-t="q5">Can I use it without Telegram?</button><div class="a"><p data-t="a5">Yes, there’s a web version: it opens in the browser on desktop and mobile, nothing to install.</p></div></div>
+ </div>
+</section>
+
+<footer><span>© 2026 Daily Limit</span><span><a href="https://t.me/dailylim_bot" style="color:var(--em)" target="_blank" rel="noopener">@dailylim_bot</a> · dailylim.click</span></footer>
+</div>
+
+<script>
+var SITE="https://dailylim.click";
+var I={
+ru:{liveT:"Живое приложение — попробуй здесь",full:"На весь экран",addbot:"Добавить бота в Telegram",appcta:"Всё, что вы ввели здесь, перенесётся в Telegram и привяжется к вашему username.",prev:"Приложение появится здесь после публикации на dailylim.click",nWeb:"Веб-версия",web:"Веб-версия",b6h:"И на компьютере тоже",b6:"Не хочешь или не можешь открыть Telegram? Запусти веб-версию прямо в браузере — на ноутбуке или телефоне, без установки.",q5:"Можно ли пользоваться без Telegram?",a5:"Да, есть веб-версия: она открывается в браузере на компьютере и телефоне, ничего устанавливать не нужно.",nHow:"Как работает",nFeat:"Возможности",nSup:"Поддержка",ttl:"Daily Limit — лимит на день до зарплаты в Telegram",dsc:"Бесплатный Telegram-бот: не записывай каждую покупку, вводи остаток в конце дня — и Daily Limit сам пересчитает дневной лимит до зарплаты.",badge:"100% бесплатно • без подписок и триалов",h1:"Не записывай каждую покупку — вводи <span class=\"sh\">итог в конце дня</span>",sub:"Днём просто живи. Вечером введи остаток на конец дня — Daily Limit сам пересчитает лимит на завтра, чтобы денег хватило до зарплаты.",cta:"Открыть в Telegram",cp:"Скопировать dailylim.click",ok:"Скопировано!",note:"✓ Бесплатно навсегда • Работает в Telegram и в браузере",sv1:"5 сек",sl1:"на ввод итога за день",sv2:"100%",sl2:"бесплатно навсегда",sv3:"1 цифра",sl3:"вместо 20 чеков",
+dem:"Пример: 10 дней до ЗП, резерв 2 000 ₴",lk:"🔒 Журнал, аналитика, советы, резерв и режим «Для двоих» — только в боте",appT:"Дневной лимит до ЗП",sg1:"Общий",sg2:"Мой",sg3:"Партнёр",avail:"Лимит на завтра",payout:"Дней до ЗП",dd:"дн.",reserve:"Мой резерв",eveL:"Мой остаток на конец дня",chg:"Изменение к вчера",t1:"Сегодня",t2:"Журнал",t3:"Аналитика",t4:"Ещё",simTag:"Вечерний ввод • Демо",simH:"Проверь, как меняется лимит на завтра",kToday:"Лимит на сегодня",kPool:"Свободно до ЗП",iBal:"Денег сейчас",iDays:"Дней до ЗП",iRes:"Отложить",iEve:"🌙 Итог за весь день:",kTom:"Новый лимит на завтра",pGood:"Укладываешься в дневной план",pTight:"Лимит на завтра стал плотнее",pOver:"Бюджет до ЗП исчерпан",d:"дн.",
+hTag:"Как это работает",hT:"Три шага — без записей на каждом шагу",hS:"Не нужно вести список из двадцати мелких покупок. Достаточно заглянуть один раз вечером.",s1h:"Задаёшь остаток и день ЗП",s1:"Вводишь, сколько денег сейчас, сколько дней до зарплаты и сколько отложить. Бот считает дневной лимит.",s2h:"Днём живёшь спокойно",s2:"Не нужно вбивать каждый кофе или поездку. Просто держи в голове свой ориентир на день.",s3h:"Вечером вводишь одну цифру",s3:"Впиши остаток на конец дня — лимит на завтра обновится автоматически.",
+fTag:"Почему Daily Limit",fT:"Только то, что помогает дотянуть до зарплаты",b1h:"100% бесплатно навсегда",b1:"Никаких «7 дней бесплатно, а потом плати» и закрытых функций. Открываешь в Telegram — и сразу пользуешься всем.",cta2:"Запустить бесплатно",b2h:"Один итог вместо 20 чеков",b2:"Не надо стоять на кассе с телефоном и выбирать категории. Раз в сутки — 5 секунд.",b3h:"Важное отложено",b3:"Жильё и платежи не смешиваются с дневным лимитом.",b4h:"Для двоих",b4:"Общий бюджет и один лимит на день для пары.",b5h:"Прямо в Telegram",b5:"Не занимает память и не требует регистрации. Открывается за секунду.",
+gBadge:"Добровольно",gT:"Бот бесплатный — поддержать можно по желанию",gP:"Daily Limit бесплатен для всех. Если бот помогает спокойно доживать до зарплаты, можно сказать «спасибо» и угостить кофе.",gB:"Поддержать проект",
+qT:"Частые вопросы",q1:"Правда ли, что приложение полностью бесплатное?",a1:"Да, на 100%. Нет подписок, скрытых ограничений и пробных периодов.",q2:"Нужно ли записывать каждую мелкую покупку?",a2:"Нет. Днём ничего записывать не нужно — вечером вводишь одну сумму, и лимит на завтра пересчитывается сам.",q3:"Что будет, если потратил больше лимита?",a3:"Ничего страшного — остаток просто разделится на оставшиеся дни до зарплаты, и ты сразу увидишь реальную цифру на завтра.",q4:"Как работает режим «Для двоих»?",a4:"Вы с партнёром ведёте общий бюджет и видите один актуальный лимит на день."},
+uk:{liveT:"Живий застосунок — спробуй тут",full:"На весь екран",addbot:"Додати бота в Telegram",appcta:"Усе, що ви ввели тут, перенесеться в Telegram і прив’яжеться до вашого username.",prev:"Застосунок з’явиться тут після публікації на dailylim.click",nWeb:"Веб-версія",web:"Веб-версія",b6h:"І на комп’ютері теж",b6:"Не хочеш або не можеш відкрити Telegram? Запусти веб-версію просто в браузері — на ноутбуці чи телефоні, без встановлення.",q5:"Чи можна користуватися без Telegram?",a5:"Так, є веб-версія: вона відкривається в браузері на комп’ютері й телефоні, нічого встановлювати не потрібно.",nHow:"Як працює",nFeat:"Можливості",nSup:"Підтримка",ttl:"Daily Limit — ліміт на день до зарплати в Telegram",dsc:"Безкоштовний Telegram-бот: не записуй кожну покупку, вводь залишок наприкінці дня — і Daily Limit сам перерахує денний ліміт до зарплати.",badge:"100% безкоштовно • без підписок і тріалів",h1:"Не записуй кожну покупку — вводь <span class=\"sh\">підсумок наприкінці дня</span>",sub:"Вдень просто живи. Увечері введи залишок на кінець дня — Daily Limit сам перерахує ліміт на завтра, щоб грошей вистачило до зарплати.",cta:"Відкрити в Telegram",cp:"Скопіювати dailylim.click",ok:"Скопійовано!",note:"✓ Безкоштовно назавжди • Працює в Telegram і в браузері",sv1:"5 сек",sl1:"на введення підсумку",sv2:"100%",sl2:"безкоштовно назавжди",sv3:"1 цифра",sl3:"замість 20 чеків",
+dem:"Приклад: 10 днів до ЗП, резерв 2 000 ₴",lk:"🔒 Журнал, аналітика, поради, резерв і режим «Для двох» — лише в боті",appT:"Денний ліміт до ЗП",sg1:"Спільний",sg2:"Мій",sg3:"Партнер",avail:"Ліміт на завтра",payout:"Днів до ЗП",dd:"дн.",reserve:"Мій резерв",eveL:"Мій залишок на кінець дня",chg:"Зміна до вчора",t1:"Сьогодні",t2:"Журнал",t3:"Аналітика",t4:"Ще",simTag:"Вечірнє введення • Демо",simH:"Перевір, як змінюється ліміт на завтра",kToday:"Ліміт на сьогодні",kPool:"Вільно до ЗП",iBal:"Грошей зараз",iDays:"Днів до ЗП",iRes:"Відкласти",iEve:"🌙 Підсумок за весь день:",kTom:"Новий ліміт на завтра",pGood:"Вкладаєшся в денний план",pTight:"Ліміт на завтра став тіснішим",pOver:"Бюджет до ЗП вичерпано",d:"дн.",
+hTag:"Як це працює",hT:"Три кроки — без записів на кожному кроці",hS:"Не потрібно вести список із двадцяти дрібних покупок. Досить зазирнути раз увечері.",s1h:"Задаєш залишок і день ЗП",s1:"Вводиш, скільки грошей зараз, скільки днів до зарплати й скільки відкласти. Бот рахує денний ліміт.",s2h:"Вдень живеш спокійно",s2:"Не треба вбивати кожну каву чи поїздку. Просто тримай у голові свій орієнтир на день.",s3h:"Увечері вводиш одну цифру",s3:"Впиши залишок на кінець дня — ліміт на завтра оновиться автоматично.",
+fTag:"Чому Daily Limit",fT:"Тільки те, що допомагає дотягнути до зарплати",b1h:"100% безкоштовно назавжди",b1:"Жодних «7 днів безкоштовно, а потім плати» та закритих функцій. Відкриваєш у Telegram — і одразу користуєшся всім.",cta2:"Запустити безкоштовно",b2h:"Один підсумок замість 20 чеків",b2:"Не треба стояти на касі з телефоном і обирати категорії. Раз на добу — 5 секунд.",b3h:"Важливе відкладено",b3:"Житло й платежі не змішуються з денним лімітом.",b4h:"Для двох",b4:"Спільний бюджет і один ліміт на день для пари.",b5h:"Просто в Telegram",b5:"Не займає пам’ять і не потребує реєстрації. Відкривається за секунду.",
+gBadge:"Добровільно",gT:"Бот безкоштовний — підтримати можна за бажанням",gP:"Daily Limit безкоштовний для всіх. Якщо бот допомагає спокійно дожити до зарплати, можна сказати «дякую» і пригостити кавою.",gB:"Підтримати проєкт",
+qT:"Часті запитання",q1:"Чи правда, що застосунок повністю безкоштовний?",a1:"Так, на 100%. Немає підписок, прихованих обмежень і пробних періодів.",q2:"Чи треба записувати кожну дрібну покупку?",a2:"Ні. Вдень нічого записувати не потрібно — увечері вводиш одну суму, і ліміт на завтра перераховується сам.",q3:"Що буде, якщо витратив більше за ліміт?",a3:"Нічого страшного — залишок просто розділиться на решту днів до зарплати, і ти одразу побачиш реальну цифру на завтра.",q4:"Як працює режим «Для двох»?",a4:"Ви з партнером ведете спільний бюджет і бачите один актуальний ліміт на день."},
+en:{liveT:"Live app — try it here",full:"Full screen",addbot:"Add the bot to Telegram",appcta:"Everything you enter here moves to Telegram and gets linked to your username.",prev:"The app will appear here once the site is live on dailylim.click",nWeb:"Web version",web:"Web version",b6h:"On desktop too",b6:"Can’t or don’t want to use Telegram? Launch the web version right in your browser — on a laptop or phone, nothing to install.",q5:"Can I use it without Telegram?",a5:"Yes, there’s a web version: it opens in the browser on desktop and mobile, nothing to install.",nHow:"How it works",nFeat:"Features",nSup:"Support",ttl:"Daily Limit — daily spending limit until payday in Telegram",dsc:"Free Telegram bot: don’t log every purchase, enter your end-of-day balance and Daily Limit recalculates your daily limit until payday.",badge:"100% free • no subscriptions or trials",h1:"Don’t log every purchase — enter <span class=\"sh\">one total at day’s end</span>",sub:"Just live during the day. In the evening enter your end-of-day balance — Daily Limit recalculates tomorrow’s limit so your money lasts until payday.",cta:"Open in Telegram",cp:"Copy dailylim.click",ok:"Copied!",note:"✓ Free forever • Works in Telegram and in your browser",sv1:"5 sec",sl1:"to enter a daily total",sv2:"100%",sl2:"free forever",sv3:"1 number",sl3:"instead of 20 receipts",
+dem:"Example: 10 days to payday, 2,000 ₴ reserve",lk:"🔒 Log, analytics, tips, reserve and “For two” mode — only in the bot",appT:"Daily limit to payday",sg1:"Shared",sg2:"Mine",sg3:"Partner",avail:"Limit for tomorrow",payout:"Days to payday",dd:"d.",reserve:"My reserve",eveL:"My end-of-day balance",chg:"Change vs yesterday",t1:"Today",t2:"Log",t3:"Analytics",t4:"More",simTag:"Evening entry • Demo",simH:"See how tomorrow’s limit changes",kToday:"Today’s limit",kPool:"Free until payday",iBal:"Money now",iDays:"Days to payday",iRes:"Set aside",iEve:"🌙 Total for the whole day:",kTom:"New limit for tomorrow",pGood:"You’re on plan",pTight:"Tomorrow’s limit got tighter",pOver:"Budget until payday is used up",d:"d.",
+hTag:"How it works",hT:"Three steps — no logging at every turn",hS:"No need to keep a list of twenty tiny purchases. One look in the evening is enough.",s1h:"Set balance and payday",s1:"Enter how much money you have, days until payday and what to set aside. The bot calculates your daily limit.",s2h:"Live calmly by day",s2:"No need to enter every coffee or ride. Just keep your daily target in mind.",s3h:"Enter one number at night",s3:"Type your end-of-day balance — tomorrow’s limit updates automatically.",
+fTag:"Why Daily Limit",fT:"Only what helps you reach payday",b1h:"100% free forever",b1:"No “7 days free, then pay” and no locked features. Open it in Telegram and use everything right away.",cta2:"Start for free",b2h:"One total instead of 20 receipts",b2:"No standing at the till picking categories. Once a day, 5 seconds.",b3h:"Essentials set aside",b3:"Rent and bills never mix with your daily limit.",b4h:"For two",b4:"A shared budget and one daily limit for a couple.",b5h:"Right in Telegram",b5:"Uses no phone storage and needs no sign-up. Opens in a second.",
+gBadge:"Voluntary",gT:"The bot is free — support it if you like",gP:"Daily Limit is free for everyone. If it helps you calmly reach payday, you can say “thanks” and buy a coffee.",gB:"Support the project",
+qT:"FAQ",q1:"Is it really completely free?",a1:"Yes, 100%. No subscriptions, hidden limits or trial periods.",q2:"Do I need to log every small purchase?",a2:"No. Log nothing during the day — enter one total in the evening and tomorrow’s limit recalculates itself.",q3:"What if I overspend today?",a3:"No problem — the remainder is simply split across the days left until payday, so you instantly see the real number for tomorrow.",q4:"How does “For two” mode work?",a4:"You and your partner share a budget and see one up-to-date daily limit."}
+};
+var L="ru",$=function(i){return document.getElementById(i)};
+function pick(){var s=null;try{s=localStorage.getItem("lang")}catch(e){}
+ if(s&&I[s])return s;
+ var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
+ for(var i=0;i<ls.length;i++){var n=String(ls[i]).toLowerCase().slice(0,2);if(n==="ua")n="uk";if(I[n])return n}
+ return "en"}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0")}
+function setLang(l,save){L=l;document.documentElement.lang=l;document.title=I[l].ttl;var md=document.querySelector("meta[name=description]");if(md)md.content=I[l].dsc;
+ if(save){try{localStorage.setItem("lang",l)}catch(e){}}
+ document.querySelectorAll("[data-t]").forEach(function(e){var v=I[l][e.dataset.t];if(v!==undefined)e.innerHTML=v});
+ document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.classList.toggle("on",b.dataset.l===l)});
+ upd();countAll()}
+function countAll(){document.querySelectorAll(".cnt").forEach(function(el){var m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;var to=+m[1],rest=m[2],t0=performance.now();(function s(n){var p=Math.min((n-t0)/1200,1);el.textContent=Math.round(to*p)+rest;if(p<1)requestAnimationFrame(s)})(t0)})}
+function upd(){}
+var af=$("appf");if(/claude|localhost\.claude/i.test(location.hostname)){af.style.display="none";$("appnote").hidden=false}else{af.src="/app/"}
+document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.onclick=function(){try{localStorage.setItem("lang",b.dataset.l)}catch(e){}if(b.dataset.l!==document.documentElement.lang)location.href="/"+b.dataset.l+"/"+location.search}});
+$("th").onclick=function(){var r=document.documentElement,d=r.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.dataset.theme=d==="dark"?"light":"dark"};
+addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;$("prog").style.width=(m>0?h.scrollTop/m*100:0)+"%";$("stk").classList.toggle("show",h.scrollTop>420)},{passive:true});
+document.querySelectorAll(".q").forEach(function(q){q.onclick=function(){
+ var it=q.closest(".it"),o=it.classList.contains("open");
+ document.querySelectorAll(".it").forEach(function(x){x.classList.remove("open");x.querySelector(".q").setAttribute("aria-expanded","false")});
+ if(!o){it.classList.add("open");q.setAttribute("aria-expanded","true")}}});
+document.querySelectorAll(".card").forEach(function(c){c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
+document.querySelectorAll(".rv").forEach(function(e){io.observe(e)});
+var YM_ID=0; /* Yandex Metrica counter number, if you use it */
+function track(n,p){p=p||{};try{
+ if(window.gtag)gtag("event",n,p);
+ if(window.ym&&YM_ID)ym(YM_ID,"reachGoal",n,p);
+ if(window.plausible)plausible(n,{props:p});
+ if(window.umami&&window.umami.track)window.umami.track(n,p);
+ if(window.posthog)posthog.capture(n,p);
+}catch(e){}}
+function place(a){return a.classList.contains("sticky")?"sticky":a.closest("nav")?"nav":a.closest(".hero")?"hero":a.closest(".lock")?"demo":a.closest("#support")?"support_block":a.closest("#feat")?"features":"other"}
+function botHref(){var b="https://t.me/dailylim_bot";try{var g=localStorage.getItem("tg_fallback_uid");if(g&&/^guest_[a-z0-9]{3,12}$/.test(g)){var r=localStorage.getItem("payday_secret_room_v2_"+g);if(r&&/^FAM-[A-Z0-9]{16,32}$/.test(r))return b+"?startapp=mig_"+r+"_"+g}}catch(e){}return b}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;if(a.classList.contains("bot"))a.href=botHref();
+ if(a.href.indexOf("t.me/dailylim_bot")>-1)track("open_bot",{place:place(a),lang:L,migrate:a.href.indexOf("startapp=mig_")>-1?1:0});
+ else if(a.href.indexOf("donatello.to")>-1)track("donate_click",{place:place(a),lang:L})
+ else if(a.getAttribute("href")==="#appwrap")track("open_web",{place:place(a),lang:L})
+ else if(a.getAttribute("href")==="/app/")track("open_app_fullscreen",{lang:L})});
+document.querySelectorAll(".ctl [data-l]").forEach(function(b){b.addEventListener("click",function(){track("lang_change",{lang:b.dataset.l})})});
+document.querySelectorAll(".q").forEach(function(q){q.addEventListener("click",function(){track("faq_open",{question:q.textContent.slice(0,60)})})});
+var embUsed=false;addEventListener("blur",function(){if(!embUsed&&document.activeElement===$("appf")){embUsed=true;track("app_embed_used",{lang:L})}});
+var depth={};addEventListener("scroll",function(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;if(m<=0)return;var p=h.scrollTop/m*100;[25,50,75,100].forEach(function(d){if(p>=d-1&&!depth[d]){depth[d]=1;track("scroll_depth",{percent:d})}})},{passive:true});
+track("landing_view",{lang:"en"});
+setLang("en",false);
+</script>
+</body>
+</html>
