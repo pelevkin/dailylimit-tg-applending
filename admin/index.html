@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Daily Limit — админка гайдов</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--tx:#0b1411;--mut:#3d4b46;--bd:#bccbc5;--em:#047857;--in:#e3ece9}
+@media(prefers-color-scheme:dark){:root{--bg:#07090f;--card:#151826;--tx:#f4f6fb;--mut:#98a3b8;--bd:#252a3d;--em:#34d399;--in:#1d2133;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:26px;margin:8px 0 14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:9px 11px}
+textarea{resize:vertical}button{font:inherit;font-weight:600;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.pri{background:var(--em);border-color:var(--em);color:#fff}button.on{border-color:var(--em);color:var(--em)}
+.cols{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+#list button.it{display:block;width:100%;text-align:left;margin:6px 0}.tabs{display:flex;gap:6px;margin:14px 0 0}
+.sec{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px}.sec input,.sec textarea{grid-column:1}.sec button{grid-column:2;grid-row:1}
+small{color:var(--mut)}
+</style></head><body><div class="w">
+<h1>Админка гайдов</h1>
+<div class="c"><small>Статьи хранятся в файле <b>_content/guides.json</b> в вашем репозитории GitHub. Токен нужен, чтобы сохранять изменения; он хранится только в этом браузере.</small>
+<label for="repo">Репозиторий (владелец/название)</label><input id="repo" placeholder="your-login/your-repo">
+<label for="branch">Ветка</label><input id="branch" value="main">
+<label for="token">GitHub token (fine-grained, право Contents: Read and write)</label><input id="token" type="password" autocomplete="off">
+<p><button id="go" class="pri">Подключиться</button> <span id="st"></span></p></div>
+<div id="app" hidden><div class="cols"><div class="c" id="list"></div><div class="c" id="ed"></div></div></div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},cfg={},data=null,sha=null,cur=-1,lang="ru",LG=["ru","uk","en"];
+try{cfg=JSON.parse(localStorage.getItem("gh")||"{}")}catch(e){}
+$("repo").value=cfg.repo||"";$("branch").value=cfg.branch||"main";$("token").value=cfg.token||"";
+function say(t,bad){var s=$("st");s.textContent=t;s.style.color=bad?"#e11d48":"var(--em)"}
+function api(p,o){o=o||{};var u="https://api.github.com/repos/"+cfg.repo+"/contents/"+p+(o.method==="PUT"?"":"?ref="+encodeURIComponent(cfg.branch));
+ return fetch(u,{method:o.method||"GET",body:o.body,headers:{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(r.status+" "+(j.message||""));return j})})}
+function dec(b){return decodeURIComponent(escape(atob(b.replace(/\n/g,""))))}
+function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+$("go").onclick=function(){cfg={repo:$("repo").value.trim(),branch:$("branch").value.trim()||"main",token:$("token").value.trim()};
+ try{localStorage.setItem("gh",JSON.stringify(cfg))}catch(e){}say("Загрузка…");
+ api("_content/guides.json").then(function(j){sha=j.sha;data=JSON.parse(dec(j.content));$("app").hidden=false;cur=data.articles.length?0:-1;say("Подключено");render()}).catch(function(e){say(e.message,1)})};
+function render(){
+ var L=$("list");L.innerHTML="<b>Статьи</b>";
+ data.articles.forEach(function(a,i){var b=document.createElement("button");b.className="it"+(i===cur?" on":"");b.textContent=(a.ru&&a.ru.t)||(a.uk&&a.uk.t)||(a.en&&a.en.t)||a.slug||"(новая)";b.onclick=function(){cur=i;render()};L.appendChild(b)});
+ var n=document.createElement("button");n.textContent="+ Новая статья";n.onclick=function(){data.articles.unshift({slug:"",date:new Date().toISOString().slice(0,10)});cur=0;render()};L.appendChild(n);
+ var E=$("ed");if(cur<0){E.innerHTML="";return}
+ var a=data.articles[cur],x=a[lang]||(a[lang]={t:"",d:"",l:"",s:[["",""]],e:""});
+ var h='<label>Адрес статьи (латиницей, например how-to-save)</label><input id="f_slug" value="'+esc(a.slug)+'"><label>Дата</label><input id="f_date" type="date" value="'+esc(a.date)+'"><div class="tabs">'+LG.map(function(l){return '<button data-l="'+l+'" class="'+(l===lang?"on":"")+'">'+l.toUpperCase()+(a[l]&&a[l].t?" ✓":"")+'</button>'}).join("")+'</div>';
+ h+='<label>Заголовок</label><input id="f_t" value="'+esc(x.t)+'"><label>Описание для Google (до ~160 символов)</label><textarea id="f_d" rows="2">'+esc(x.d)+'</textarea><label>Вступление</label><textarea id="f_l" rows="3">'+esc(x.l)+'</textarea>';
+ h+='<label>Разделы (в тексте можно HTML-ссылки; {c} подставит ссылку на калькулятор)</label><div id="secs">'+x.s.map(function(s,i){return '<div class="sec"><input data-i="'+i+'" data-k="0" value="'+esc(s[0])+'" placeholder="Подзаголовок"><textarea data-i="'+i+'" data-k="1" rows="3">'+esc(s[1])+'</textarea><button data-del="'+i+'" title="Удалить раздел">✕</button></div>'}).join("")+'</div><button id="addsec">+ Раздел</button><label>Заключение</label><textarea id="f_e" rows="2">'+esc(x.e)+'</textarea>';
+ h+='<p><button id="save" class="pri">Сохранить и опубликовать</button> <button id="clr">Очистить этот язык</button> <button id="del">Удалить статью</button></p><small>Язык попадает на сайт, если у него есть заголовок и хотя бы один раздел.</small>';
+ E.innerHTML=h;wire(a,x)}
+function wire(a,x){
+ function bind(id,fn){$(id).oninput=function(){fn(this.value)}}
+ bind("f_slug",function(v){a.slug=v.trim().toLowerCase()});bind("f_date",function(v){a.date=v});
+ bind("f_t",function(v){x.t=v});bind("f_d",function(v){x.d=v});bind("f_l",function(v){x.l=v});bind("f_e",function(v){x.e=v});
+ document.querySelectorAll("#ed .tabs button").forEach(function(b){b.onclick=function(){lang=b.dataset.l;render()}});
+ document.querySelectorAll("#secs [data-i]").forEach(function(el){el.oninput=function(){x.s[+el.dataset.i][+el.dataset.k]=el.value}});
+ document.querySelectorAll("#secs [data-del]").forEach(function(b){b.onclick=function(){x.s.splice(+b.dataset.del,1);render()}});
+ $("addsec").onclick=function(){x.s.push(["",""]);render()};
+ $("clr").onclick=function(){delete a[lang];render()};
+ $("del").onclick=function(){if(confirm("Удалить статью целиком?")){data.articles.splice(cur,1);cur=data.articles.length?0:-1;save("Удалено")}};
+ $("save").onclick=function(){save("Сохранено")}}
+function save(msg){
+ var seen={};
+ for(var i=0;i<data.articles.length;i++){var a=data.articles[i];
+  if(!/^[a-z0-9-]+$/.test(a.slug||"")){say("Адрес статьи №"+(i+1)+" — только латиница, цифры и дефис",1);return}
+  if(seen[a.slug]){say("Повторяется адрес: "+a.slug,1);return}seen[a.slug]=1;
+  LG.forEach(function(l){if(a[l]){a[l].s=(a[l].s||[]).filter(function(s){return s[0]||s[1]});if(!a[l].t)delete a[l]}})}
+ say("Сохраняю…");
+ api("_content/guides.json",{method:"PUT",body:JSON.stringify({message:"Guides: update from admin",content:enc(JSON.stringify(data,null,2)),sha:sha,branch:cfg.branch})}).then(function(r){sha=r.content.sha;say(msg+". Сайт обновится через 1–2 минуты (идёт сборка).");render()}).catch(function(e){say(e.message,1)})}
+</script></body></html>
