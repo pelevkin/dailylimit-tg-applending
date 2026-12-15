@@ -27,7 +27,7 @@ small{color:var(--mut)}
 <div id="dash" hidden><div class="c"><div class="kp" id="kp"></div></div>
 <div class="c"><b>Новые пользователи за 14 дней</b><div class="bars" id="bars"></div></div>
 <div class="c"><b>Платформы</b><div class="row" id="pl"></div><p><b>Языки</b></p><div class="row" id="ln"></div></div>
-<div class="c"><b>Воронка</b> <small>(за 7 и 30 дней: посетители сайта → клик «Открыть бота» → новые пользователи приложения → сохранили первый остаток)</small><div id="fn" style="overflow:auto"></div></div>
+<div class="c"><b>Воронка</b> <small>(за 7 и 30 дней: посетители → переход в приложение → новые пользователи → сохранили первый остаток)</small><div id="fn" style="overflow:auto"></div></div>
 <div class="c"><b>Удержание по неделям</b> <button id="rt">Рассчитать</button> <small>читает до 5000 записей, использует лимит чтений Firebase</small><div id="rtb" style="overflow:auto"></div></div>
 <div class="c"><b>Последние пользователи</b><div id="rec" style="overflow:auto"></div></div>
 <p><button id="rf">Обновить</button> <button id="lo">Выйти</button> <small id="who"></small> <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--em)">Google Analytics (сайт и события) →</a> <small id="upd"></small></p></div></div>
@@ -107,10 +107,10 @@ async function funnel(){
  const sn=await getDocs(query(collection(db,'stats_daily'),orderBy(documentId(),'desc'),limit(30)));const days=[];sn.forEach(d=>days.push({id:d.id,...d.data()}));
  const iso=n=>new Date(Date.now()-(n-1)*D).toISOString().slice(0,10);
  const sum=(n,k)=>days.filter(x=>x.id>=iso(n)).reduce((a,x)=>a+(x[k]||0),0);
- const P=[7,30],cols=await Promise.all(P.map(async n=>[sum(n,'visit'),sum(n,'bot_click'),await cnt(where('firstSeen','>',ago(n*D))),await cnt(where('firstSave','>',ago(n*D)))]));
- const names=['Посетители сайта (сессии)','Нажали «Открыть бота»','Новые пользователи приложения','Сохранили первый остаток'];
+ const P=[7,30],cols=await Promise.all(P.map(async n=>[sum(n,'visit'),sum(n,'save_click'),await cnt(where('firstSeen','>',ago(n*D))),await cnt(where('firstSave','>',ago(n*D))),sum(n,'bot_click')]));
+ const names=['Посетители сайта (сессии)','Перешли в приложение («Попробовать» / «Сохранить»)','Новые пользователи приложения','Сохранили первый остаток'];
  const cell=(c,i)=>f(c[i])+(i?' <small>('+(c[i-1]?Math.round(c[i]/c[i-1]*100):0)+'%)</small>':'');
- $('fn').innerHTML=tbl(['Шаг','7 дней','30 дней'],names.map((n,i)=>[n,cell(cols[0],i),cell(cols[1],i)]))+'<small>Проценты — доля от предыдущего шага. Шаги считаются в целом, а не по каждому человеку.</small>';
+ $('fn').innerHTML=tbl(['Шаг','7 дней','30 дней'],names.map((n,i)=>[n,cell(cols[0],i),cell(cols[1],i)]))+'<small>Отдельно: нажали «Открыть в Telegram» — за 7 дней '+f(cols[0][4])+', за 30 дней '+f(cols[1][4])+'.</small><br><small>Проценты — доля от предыдущего шага. Шаги считаются в целом, а не по каждому человеку.</small>';
 }
 async function recent(){
  const sn=await getDocs(query(col,orderBy('lastSeen','desc'),limit(30)));const rows=[];

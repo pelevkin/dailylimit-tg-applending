@@ -2955,6 +2955,7 @@
       triggerDirectLinkOnSave();
       track('entry_saved', { is_update: isUpdate ? 1 : 0 });
       markFirstSave();
+      try { window.__afterSave && window.__afterSave(); } catch (e) {}
       track('ad_triggered');
       await persistState(state);
     });
@@ -3247,6 +3248,56 @@
     document.addEventListener('change', function () { setTimeout(render, 80); });
     render();
     wrap.style.display = 'block';
+  } catch (e) {}
+})();
+</script>
+
+<script>
+/* После первого сохранения в браузере предлагаем продолжить в Telegram (не чаще раза в сутки) */
+(function () {
+  try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg && tg.initData) return;
+    var T = {
+      ru: { h: 'Сохранено в браузере', p: 'Продолжайте в Telegram: открывается в один тап, а ваши данные перенесутся автоматически.', b: 'Продолжить в Telegram', l: 'Позже' },
+      uk: { h: 'Збережено в браузері', p: 'Продовжуйте в Telegram: відкривається одним дотиком, а ваші дані перенесуться автоматично.', b: 'Продовжити в Telegram', l: 'Пізніше' },
+      en: { h: 'Saved in your browser', p: 'Continue in Telegram: it opens in one tap and your data moves over automatically.', b: 'Continue in Telegram', l: 'Later' }
+    };
+    function lang() {
+      var m = null;
+      try { m = localStorage.getItem('payday_manual_lang_v1_' + localStorage.getItem('tg_fallback_uid')); } catch (e) {}
+      if (m === 'ru' || m === 'uk' || m === 'en') return m;
+      var n = String(navigator.language || 'ru').slice(0, 2).toLowerCase();
+      if (n === 'ua') n = 'uk';
+      return T[n] ? n : 'ru';
+    }
+    function href() {
+      var b = 'https://t.me/dailylim_bot';
+      try {
+        var g = localStorage.getItem('tg_fallback_uid');
+        if (g && /^guest_[a-z0-9]{3,12}$/.test(g)) {
+          var r = localStorage.getItem('payday_secret_room_v2_' + g);
+          if (r && /^FAM-[A-Z0-9]{16,32}$/.test(r)) return b + '?startapp=mig_' + r + '_' + g;
+        }
+      } catch (e) {}
+      return b;
+    }
+    window.__afterSave = function () {
+      var k = 'payday_tgprompt_v1', now = Date.now(), last = 0;
+      try { last = +localStorage.getItem(k) || 0; } catch (e) {}
+      if (now - last < 864e5) return;
+      try { localStorage.setItem(k, String(now)); } catch (e) {}
+      setTimeout(function () {
+        var t = T[lang()], d = document.createElement('div');
+        d.style.cssText = 'position:fixed;left:14px;right:14px;bottom:14px;max-width:520px;margin:0 auto;z-index:99999;background:#fff;color:#0b1411;border-radius:20px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.45);font:15px/1.45 system-ui,-apple-system,sans-serif';
+        d.innerHTML = '<b style="font-size:16px">' + t.h + '</b><p style="margin:6px 0 12px;color:#3d4b46">' + t.p + '</p><a id="tgGo" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:#04110c;font-weight:800;padding:13px;border-radius:14px;background:linear-gradient(90deg,#34d399,#38bdf8)">✈️ ' + t.b + '</a><button id="tgLater" style="display:block;width:100%;margin-top:8px;border:0;background:none;color:#3d4b46;font:inherit;padding:8px;cursor:pointer">' + t.l + '</button>';
+        document.body.appendChild(d);
+        var a = d.querySelector('#tgGo');
+        a.href = href();
+        a.addEventListener('click', function () { a.href = href(); try { if (window.__track) window.__track('add_bot_click', { place: 'after_save', migrate: a.href.indexOf('startapp=mig_') > -1 ? 1 : 0 }); } catch (e) {} d.remove(); });
+        d.querySelector('#tgLater').addEventListener('click', function () { d.remove(); });
+      }, 1400);
+    };
   } catch (e) {}
 })();
 </script>
