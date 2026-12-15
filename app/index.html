@@ -2628,7 +2628,7 @@
         if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user || !cloudApi) return;
         const m = String(startParam || '').trim().match(/^mig_(FAM-[A-Z0-9]{16,32})_(guest_[a-z0-9]{3,12})$/);
         if (!m) return;
-        const { db, doc, getDoc, updateDoc } = cloudApi;
+        const { db, doc, getDoc, setDoc, updateDoc } = cloudApi;
         const snap = await getDoc(doc(db, 'shared_budgets', m[1]));
         if (!snap.exists()) return;
         const data = snap.data();
@@ -2648,8 +2648,36 @@
             updatedAt: new Date().toISOString()
           });
         } catch (e) {}
+        try { await window.__presenceReady; await setDoc(doc(db, 'users', String(currentUser.id)), { migrated: true, migratedFrom: m[2] }, { merge: true }); } catch (e) {}
         track('guest_data_migrated', { entries: gp.entries.length });
       } catch (e) { console.error('Ошибка переноса данных гостя:', e); }
+    }
+
+
+    // ===== Статистика для админки: users/{id} с отметкой последней активности =====
+    async function userPresenceInit() {
+      try {
+        if (!cloudApi || !currentUser) return;
+        const { db, doc, setDoc } = cloudApi;
+        const id = String(currentUser.id);
+        const ref = doc(db, 'users', id);
+        const isTg = !!(tg && tg.initData);
+        const flag = 'payday_presence_v1_' + id;
+        let seen = false;
+        try { seen = !!localStorage.getItem(flag); } catch (e) {}
+        const base = {
+          lastSeen: new Date(),
+          source: isTg ? 'telegram' : 'web',
+          platform: String((tg && tg.platform) || 'web').toLowerCase().slice(0, 20),
+          lang: String(getResolvedPreferredLang() || '').slice(0, 5)
+        };
+        if (!seen) base.firstSeen = new Date();
+        await setDoc(ref, base, { merge: true });
+        try { localStorage.setItem(flag, '1'); } catch (e) {}
+        setInterval(() => {
+          if (document.visibilityState === 'visible') setDoc(ref, { lastSeen: new Date() }, { merge: true }).catch(() => {});
+        }, 180000);
+      } catch (e) { console.warn('presence', e && e.message); }
     }
 
     // Возвращает мои данные из общей комнаты в мою личную комнату (записи объединяются по датам)
@@ -3080,6 +3108,7 @@
         if (openedByInvite) {
           try { inviteSeed = JSON.parse(JSON.stringify(loadLocalRoomState(OWN_ROOM_ID).profiles[currentUser.id])); } catch (e) {}
         }
+        window.__presenceReady = userPresenceInit();
         await migrateGuestData();
         await connectRoom(activeRoomId, inviteSeed, openedByInvite);
         setTimeout(maybeShowCriticalAlert, 2000);

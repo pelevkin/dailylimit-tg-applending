@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><title>Daily Limit — админка гайдов</title>
+<html lang="ru"><head><meta charset="utf-8"><title>Daily Limit — админка</title>
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#eef3f1;--card:#fff;--tx:#0b1411;--mut:#3d4b46;--bd:#bccbc5;--em:#047857;--in:#e3ece9}
@@ -15,15 +15,27 @@ button.pri{background:var(--em);border-color:var(--em);color:#fff}button.on{bord
 #list button.it{display:block;width:100%;text-align:left;margin:6px 0}.tabs{display:flex;gap:6px;margin:14px 0 0}
 .sec{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px}.sec input,.sec textarea{grid-column:1}.sec button{grid-column:2;grid-row:1}
 small{color:var(--mut)}
+.tb{display:flex;gap:8px;margin-bottom:14px}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.k{background:var(--in);border-radius:14px;padding:12px}.k small{display:block}.k b{font-size:28px;font-variant-numeric:tabular-nums}.k.g b{color:var(--em)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}.bars i{flex:1;background:var(--em);border-radius:4px 4px 0 0;min-height:2px;position:relative}.bars i span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut);font-style:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{background:var(--in);border:1px solid var(--bd);border-radius:99px;padding:4px 10px;font-size:13px}
 </style></head><body><div class="w">
-<h1>Админка гайдов</h1>
+<h1>Админка Daily Limit</h1>
+<div class="tb"><button id="tbS" class="on">Статистика</button><button id="tbG">Гайды</button></div>
+<div id="tab-stats"><div class="c" id="login"><small>Войдите аккаунтом администратора Firebase (Authentication → Email/Password).</small>
+<label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
+<p><button id="lg" class="pri">Войти</button> <span id="lgst"></span></p></div>
+<div id="dash" hidden><div class="c"><div class="kp" id="kp"></div></div>
+<div class="c"><b>Новые пользователи за 14 дней</b><div class="bars" id="bars"></div></div>
+<div class="c"><b>Платформы</b><div class="row" id="pl"></div><p><b>Языки</b></p><div class="row" id="ln"></div></div>
+<p><button id="rf">Обновить</button> <button id="lo">Выйти</button> <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--em)">Google Analytics (сайт и события) →</a> <small id="upd"></small></p></div></div>
+<div id="tab-guides" hidden>
 <div class="c"><small>Статьи хранятся в файле <b>_content/guides.json</b> в вашем репозитории GitHub. Токен нужен, чтобы сохранять изменения; он хранится только в этом браузере.</small>
 <label for="repo">Репозиторий (владелец/название)</label><input id="repo" placeholder="your-login/your-repo">
 <label for="branch">Ветка</label><input id="branch" value="main">
 <label for="token">GitHub token (fine-grained, право Contents: Read and write)</label><input id="token" type="password" autocomplete="off">
 <p><button id="go" class="pri">Подключиться</button> <span id="st"></span></p></div>
 <div id="app" hidden><div class="cols"><div class="c" id="list"></div><div class="c" id="ed"></div></div></div>
-</div>
+</div></div>
 <script>
 var $=function(i){return document.getElementById(i)},cfg={},data=null,sha=null,cur=-1,lang="ru",LG=["ru","uk","en"];
 try{cfg=JSON.parse(localStorage.getItem("gh")||"{}")}catch(e){}
@@ -67,4 +79,37 @@ function save(msg){
   LG.forEach(function(l){if(a[l]){a[l].s=(a[l].s||[]).filter(function(s){return s[0]||s[1]});if(!a[l].t)delete a[l]}})}
  say("Сохраняю…");
  api("_content/guides.json",{method:"PUT",body:JSON.stringify({message:"Guides: update from admin",content:enc(JSON.stringify(data,null,2)),sha:sha,branch:cfg.branch})}).then(function(r){sha=r.content.sha;say(msg+". Сайт обновится через 1–2 минуты (идёт сборка).");render()}).catch(function(e){say(e.message,1)})}
-</script></body></html>
+</script><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,query,where,getCountFromServer,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyDxUw4lGcD3LbvaSNXlR5bpK2uf5RM6HB0",authDomain:"dailylimit-ec286.firebaseapp.com",projectId:"dailylimit-ec286",appId:"1:1070509576906:web:97bd072e6b8e3dce005a33"});
+const auth=getAuth(app),db=getFirestore(app),col=collection(db,'users'),$=i=>document.getElementById(i);
+const cnt=async(...c)=>(await getCountFromServer(query(col,...c))).data().count;
+const M=6e4,D=864e5,ago=ms=>Timestamp.fromDate(new Date(Date.now()-ms));
+const f=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+let timer=null;
+async function load(){
+ try{
+  const day=i=>{const d=new Date();d.setHours(0,0,0,0);return Timestamp.fromDate(new Date(d.getTime()-i*D))};
+  const P=['android','ios','tdesktop','macos','weba','webk','web'],LN=['ru','uk','en'];
+  const [total,online,dau,wau,mau,n1,n7,tg,web,mig,pl,ln,days]=await Promise.all([cnt(),cnt(where('lastSeen','>',ago(5*M))),cnt(where('lastSeen','>',ago(D))),cnt(where('lastSeen','>',ago(7*D))),cnt(where('lastSeen','>',ago(30*D))),cnt(where('firstSeen','>',ago(D))),cnt(where('firstSeen','>',ago(7*D))),cnt(where('source','==','telegram')),cnt(where('source','==','web')),cnt(where('migrated','==',true)),
+   Promise.all(P.map(p=>cnt(where('platform','==',p)))),Promise.all(LN.map(l=>cnt(where('lang','==',l)))),
+   Promise.all([...Array(14).keys()].reverse().map(i=>cnt(where('firstSeen','>=',day(i)),where('firstSeen','<',day(i-1)))))]);
+  const K=[['Всего пользователей',total,'g'],['Онлайн сейчас (5 мин)',online,'g'],['Активны за 24 ч',dau],['Активны за 7 дней',wau],['Активны за 30 дней',mau],['Новые за 24 ч',n1],['Новые за 7 дней',n7],['Из Telegram',tg],['Из браузера',web],['Перенесено в Telegram',mig]];
+  $('kp').innerHTML=K.map(k=>'<div class="k '+(k[2]||'')+'"><small>'+k[0]+'</small><b>'+f(k[1])+'</b></div>').join('');
+  const mx=Math.max(1,...days);$('bars').innerHTML=days.map(v=>'<i style="height:'+Math.round(v/mx*100)+'%"><span>'+v+'</span></i>').join('');
+  $('pl').innerHTML=P.map((p,i)=>'<span class="chip">'+p+': <b>'+pl[i]+'</b></span>').join('');
+  $('ln').innerHTML=LN.map((l,i)=>'<span class="chip">'+l.toUpperCase()+': <b>'+ln[i]+'</b></span>').join('');
+  $('upd').textContent='Обновлено '+new Date().toLocaleTimeString();
+ }catch(e){$('upd').textContent='Ошибка: '+e.message}
+}
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('dash').hidden=!u;clearInterval(timer);if(u){load();timer=setInterval(load,30000)}});
+$('lg').onclick=()=>{$('lgst').textContent='Вход…';signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).then(()=>{$('lgst').textContent=''}).catch(e=>{$('lgst').textContent=e.code||e.message;$('lgst').style.color='#e11d48'})};
+$('rf').onclick=load;$('lo').onclick=()=>signOut(auth);
+</script>
+<script>
+function tab(g){document.getElementById("tab-guides").hidden=!g;document.getElementById("tab-stats").hidden=g;document.getElementById("tbG").className=g?"on":"";document.getElementById("tbS").className=g?"":"on"}
+document.getElementById("tbG").onclick=function(){tab(1)};document.getElementById("tbS").onclick=function(){tab(0)};
+</script>
+</body></html>
