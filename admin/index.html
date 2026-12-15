@@ -30,7 +30,7 @@ small{color:var(--mut)}
 <div class="c"><b>Воронка</b> <small>(за 7 и 30 дней: посетители сайта → клик «Открыть бота» → новые пользователи приложения → сохранили первый остаток)</small><div id="fn" style="overflow:auto"></div></div>
 <div class="c"><b>Удержание по неделям</b> <button id="rt">Рассчитать</button> <small>читает до 5000 записей, использует лимит чтений Firebase</small><div id="rtb" style="overflow:auto"></div></div>
 <div class="c"><b>Последние пользователи</b><div id="rec" style="overflow:auto"></div></div>
-<p><button id="rf">Обновить</button> <button id="lo">Выйти</button> <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--em)">Google Analytics (сайт и события) →</a> <small id="upd"></small></p></div></div>
+<p><button id="rf">Обновить</button> <button id="lo">Выйти</button> <small id="who"></small> <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--em)">Google Analytics (сайт и события) →</a> <small id="upd"></small></p></div></div>
 <div id="tab-guides" hidden>
 <div class="c"><small>Статьи хранятся в файле <b>_content/guides.json</b> в вашем репозитории GitHub. Токен нужен, чтобы сохранять изменения; он хранится только в этом браузере.</small>
 <label for="repo">Репозиторий (владелец/название)</label><input id="repo" placeholder="your-login/your-repo">
@@ -139,9 +139,9 @@ async function load(){
   $('pl').innerHTML=P.map((p,i)=>'<span class="chip">'+p+': <b>'+pl[i]+'</b></span>').join('');
   $('ln').innerHTML=LN.map((l,i)=>'<span class="chip">'+l.toUpperCase()+': <b>'+ln[i]+'</b></span>').join('');
   $('upd').textContent='Обновлено '+new Date().toLocaleTimeString();funnel().catch(e=>{$('fn').textContent='Ошибка: '+e.message});recent().catch(e=>{$('rec').textContent='Ошибка: '+e.message});
- }catch(e){$('upd').textContent='Ошибка: '+e.message}
+ }catch(e){$('upd').textContent='Ошибка: '+e.message+(/permission/i.test(e.message)?' — правила Firestore не пускают этот аккаунт: сверьте email выше с email в правилах и нажмите Publish.':'')}
 }
-onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('dash').hidden=!u;clearInterval(timer);if(u){load();timer=setInterval(load,30000)}});
+onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('dash').hidden=!u;$('who').textContent=u?'Вы вошли как: '+u.email:'';clearInterval(timer);if(u){load();timer=setInterval(load,30000)}});
 $('lg').onclick=()=>{$('lgst').textContent='Вход…';signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).then(()=>{$('lgst').textContent=''}).catch(e=>{$('lgst').textContent=e.code||e.message;$('lgst').style.color='#e11d48'})};
 $('rf').onclick=load;$('lo').onclick=()=>signOut(auth);
 </script>
