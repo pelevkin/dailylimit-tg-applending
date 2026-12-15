@@ -20,13 +20,16 @@ small{color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chip{background:var(--in);border:1px solid var(--bd);border-radius:99px;padding:4px 10px;font-size:13px}
 </style></head><body><div class="w">
 <h1>Админка Daily Limit</h1>
-<div class="tb"><button id="tbS" class="on">Статистика</button><button id="tbG">Гайды</button></div>
+<div class="tb"><button id="tbS" class="on">Статистика</button><button id="tbG">Гайды</button><button id="tbC">Контент</button></div>
 <div id="tab-stats"><div class="c" id="login"><small>Войдите аккаунтом администратора Firebase (Authentication → Email/Password).</small>
 <label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
 <p><button id="lg" class="pri">Войти</button> <span id="lgst"></span></p></div>
 <div id="dash" hidden><div class="c"><div class="kp" id="kp"></div></div>
 <div class="c"><b>Новые пользователи за 14 дней</b><div class="bars" id="bars"></div></div>
 <div class="c"><b>Платформы</b><div class="row" id="pl"></div><p><b>Языки</b></p><div class="row" id="ln"></div></div>
+<div class="c"><b>Воронка</b> <small>(за 7 и 30 дней: посетители сайта → клик «Открыть бота» → новые пользователи приложения → сохранили первый остаток)</small><div id="fn" style="overflow:auto"></div></div>
+<div class="c"><b>Удержание по неделям</b> <button id="rt">Рассчитать</button> <small>читает до 5000 записей, использует лимит чтений Firebase</small><div id="rtb" style="overflow:auto"></div></div>
+<div class="c"><b>Последние пользователи</b><div id="rec" style="overflow:auto"></div></div>
 <p><button id="rf">Обновить</button> <button id="lo">Выйти</button> <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--em)">Google Analytics (сайт и события) →</a> <small id="upd"></small></p></div></div>
 <div id="tab-guides" hidden>
 <div class="c"><small>Статьи хранятся в файле <b>_content/guides.json</b> в вашем репозитории GitHub. Токен нужен, чтобы сохранять изменения; он хранится только в этом браузере.</small>
@@ -35,7 +38,15 @@ small{color:var(--mut)}
 <label for="token">GitHub token (fine-grained, право Contents: Read and write)</label><input id="token" type="password" autocomplete="off">
 <p><button id="go" class="pri">Подключиться</button> <span id="st"></span></p></div>
 <div id="app" hidden><div class="cols"><div class="c" id="list"></div><div class="c" id="ed"></div></div></div>
-</div></div>
+</div>
+<div id="tab-content" hidden><div class="c"><b>Скриншоты и отзывы на лендинге</b><p><small>Используется подключение из вкладки «Гайды» (репозиторий и токен). Раздел на сайте появляется, когда добавлен хотя бы один скриншот или отзыв.</small></p><p id="cst"></p>
+<div id="cbody" hidden>
+<h2 style="font-size:18px">Скриншоты</h2><div id="shl"></div>
+<label>Добавить скриншот (будет уменьшен до 900 px)</label><input type="file" id="shf" accept="image/*">
+<h2 style="font-size:18px;margin-top:22px">Отзывы реальных пользователей</h2><div id="rvl"></div>
+<button id="rva">+ Отзыв</button>
+<p><button id="csv" class="pri">Сохранить контент и опубликовать</button></p></div></div></div>
+</div>
 <script>
 var $=function(i){return document.getElementById(i)},cfg={},data=null,sha=null,cur=-1,lang="ru",LG=["ru","uk","en"];
 try{cfg=JSON.parse(localStorage.getItem("gh")||"{}")}catch(e){}
@@ -82,13 +93,39 @@ function save(msg){
 </script><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,query,where,getCountFromServer,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,query,where,getCountFromServer,getDocs,orderBy,limit,documentId,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyDxUw4lGcD3LbvaSNXlR5bpK2uf5RM6HB0",authDomain:"dailylimit-ec286.firebaseapp.com",projectId:"dailylimit-ec286",appId:"1:1070509576906:web:97bd072e6b8e3dce005a33"});
 const auth=getAuth(app),db=getFirestore(app),col=collection(db,'users'),$=i=>document.getElementById(i);
 const cnt=async(...c)=>(await getCountFromServer(query(col,...c))).data().count;
 const M=6e4,D=864e5,ago=ms=>Timestamp.fromDate(new Date(Date.now()-ms));
 const f=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
 let timer=null;
+const fd=t=>t&&t.toDate?t.toDate():null,dstr=d=>d?d.toLocaleDateString()+' '+d.toLocaleTimeString().slice(0,5):'—';
+const tbl=(h,rows)=>'<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"><tr>'+h.map(x=>'<th style="text-align:left;padding:5px 8px;color:var(--mut)">'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr style="border-top:1px solid var(--bd)">'+r.map(x=>'<td style="padding:5px 8px">'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const esc2=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+async function funnel(){
+ const sn=await getDocs(query(collection(db,'stats_daily'),orderBy(documentId(),'desc'),limit(30)));const days=[];sn.forEach(d=>days.push({id:d.id,...d.data()}));
+ const iso=n=>new Date(Date.now()-(n-1)*D).toISOString().slice(0,10);
+ const sum=(n,k)=>days.filter(x=>x.id>=iso(n)).reduce((a,x)=>a+(x[k]||0),0);
+ const P=[7,30],cols=await Promise.all(P.map(async n=>[sum(n,'visit'),sum(n,'bot_click'),await cnt(where('firstSeen','>',ago(n*D))),await cnt(where('firstSave','>',ago(n*D)))]));
+ const names=['Посетители сайта (сессии)','Нажали «Открыть бота»','Новые пользователи приложения','Сохранили первый остаток'];
+ const cell=(c,i)=>f(c[i])+(i?' <small>('+(c[i-1]?Math.round(c[i]/c[i-1]*100):0)+'%)</small>':'');
+ $('fn').innerHTML=tbl(['Шаг','7 дней','30 дней'],names.map((n,i)=>[n,cell(cols[0],i),cell(cols[1],i)]))+'<small>Проценты — доля от предыдущего шага. Шаги считаются в целом, а не по каждому человеку.</small>';
+}
+async function recent(){
+ const sn=await getDocs(query(col,orderBy('lastSeen','desc'),limit(30)));const rows=[];
+ sn.forEach(d=>{const x=d.data();rows.push([esc2(x.username||d.id),x.source||'',x.platform||'',x.lang||'',dstr(fd(x.firstSeen)),dstr(fd(x.lastSeen)),x.firstSave?'✓':'',x.migrated?'✓':''])});
+ $('rec').innerHTML=tbl(['Пользователь','Источник','Платформа','Язык','Первый визит','Последний визит','Сохранил','Перенос'],rows);
+}
+$('rt').onclick=async()=>{
+ $('rtb').textContent='Считаю…';
+ try{const sn=await getDocs(query(col,orderBy('firstSeen','desc'),limit(5000)));const us=[];sn.forEach(d=>{const x=d.data(),a=fd(x.firstSeen),b=fd(x.lastSeen);if(a&&b)us.push([a,b])});
+  const wk=d=>{const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+6)%7));return t.getTime()};
+  const by={};us.forEach(u=>{(by[wk(u[0])]=by[wk(u[0])]||[]).push(u)});
+  const now=Date.now(),rows=Object.keys(by).map(Number).sort((a,b)=>b-a).slice(0,8).map(w=>{const g=by[w];const r=n=>{const e=g.filter(u=>now-u[0].getTime()>=n*D);return e.length?Math.round(e.filter(u=>u[1]-u[0]>=n*D).length/e.length*100)+'%':'—'};return [new Date(w).toLocaleDateString(),g.length,r(1),r(7),r(30)]});
+  $('rtb').innerHTML=tbl(['Неделя прихода','Пришло','Вернулись после 1 дня','после 7 дней','после 30 дней'],rows)+'<small>«Вернулись» — последний визит позже первого на N дней и более (среди тех, кому уже исполнилось N дней).</small>';
+ }catch(e){$('rtb').textContent='Ошибка: '+e.message}};
+
 async function load(){
  try{
   const day=i=>{const d=new Date();d.setHours(0,0,0,0);return Timestamp.fromDate(new Date(d.getTime()-i*D))};
@@ -101,7 +138,7 @@ async function load(){
   const mx=Math.max(1,...days);$('bars').innerHTML=days.map(v=>'<i style="height:'+Math.round(v/mx*100)+'%"><span>'+v+'</span></i>').join('');
   $('pl').innerHTML=P.map((p,i)=>'<span class="chip">'+p+': <b>'+pl[i]+'</b></span>').join('');
   $('ln').innerHTML=LN.map((l,i)=>'<span class="chip">'+l.toUpperCase()+': <b>'+ln[i]+'</b></span>').join('');
-  $('upd').textContent='Обновлено '+new Date().toLocaleTimeString();
+  $('upd').textContent='Обновлено '+new Date().toLocaleTimeString();funnel().catch(e=>{$('fn').textContent='Ошибка: '+e.message});recent().catch(e=>{$('rec').textContent='Ошибка: '+e.message});
  }catch(e){$('upd').textContent='Ошибка: '+e.message}
 }
 onAuthStateChanged(auth,u=>{$('login').hidden=!!u;$('dash').hidden=!u;clearInterval(timer);if(u){load();timer=setInterval(load,30000)}});
@@ -109,7 +146,27 @@ $('lg').onclick=()=>{$('lgst').textContent='Вход…';signInWithEmailAndPassw
 $('rf').onclick=load;$('lo').onclick=()=>signOut(auth);
 </script>
 <script>
-function tab(g){document.getElementById("tab-guides").hidden=!g;document.getElementById("tab-stats").hidden=g;document.getElementById("tbG").className=g?"on":"";document.getElementById("tbS").className=g?"":"on"}
-document.getElementById("tbG").onclick=function(){tab(1)};document.getElementById("tbS").onclick=function(){tab(0)};
+
+var site=null,siteSha=null;
+function siteLoad(){var st=document.getElementById("cst");if(!cfg.token||!cfg.repo){st.textContent="Сначала подключитесь на вкладке «Гайды».";return}
+ if(site){return}st.textContent="Загрузка…";
+ api("_content/site.json").then(function(j){siteSha=j.sha;site=JSON.parse(dec(j.content))}).catch(function(e){if(String(e.message).indexOf("404")===0){site={shots:[],reviews:[]};siteSha=null}else throw e}).then(function(){site.shots=site.shots||[];site.reviews=site.reviews||[];st.textContent="";document.getElementById("cbody").hidden=false;siteRender()}).catch(function(e){st.textContent=e.message})}
+function siteRender(){
+ var L=document.getElementById("shl");L.innerHTML=site.shots.map(function(x,i){return '<div class="sec" style="grid-template-columns:90px 1fr auto"><img src="/'+esc(x.src)+'" style="width:90px;border-radius:8px;grid-row:1/4"><input data-s="'+i+'" data-l="ru" placeholder="Подпись RU" value="'+esc((x.c||{}).ru)+'"><button data-sd="'+i+'">✕</button><input data-s="'+i+'" data-l="uk" placeholder="Підпис UK" value="'+esc((x.c||{}).uk)+'"><input data-s="'+i+'" data-l="en" placeholder="Caption EN" value="'+esc((x.c||{}).en)+'"></div>'}).join("");
+ var R=document.getElementById("rvl");R.innerHTML=site.reviews.map(function(r,i){return '<div class="sec"><input data-r="'+i+'" data-k="name" placeholder="Имя" value="'+esc(r.name)+'">'+["ru","uk","en"].map(function(l){return '<textarea data-r="'+i+'" data-k="'+l+'" rows="2" placeholder="Текст '+l.toUpperCase()+' (необязательно)">'+esc((r.t||{})[l])+'</textarea>'}).join("")+'<button data-rd="'+i+'">✕</button></div>'}).join("");
+ document.querySelectorAll("#shl [data-s]").forEach(function(el){el.oninput=function(){var x=site.shots[+el.dataset.s];x.c=x.c||{};x.c[el.dataset.l]=el.value}});
+ document.querySelectorAll("#shl [data-sd]").forEach(function(b){b.onclick=function(){site.shots.splice(+b.dataset.sd,1);siteRender()}});
+ document.querySelectorAll("#rvl [data-r]").forEach(function(el){el.oninput=function(){var r=site.reviews[+el.dataset.r];if(el.dataset.k==="name")r.name=el.value;else{r.t=r.t||{};r.t[el.dataset.k]=el.value}}});
+ document.querySelectorAll("#rvl [data-rd]").forEach(function(b){b.onclick=function(){site.reviews.splice(+b.dataset.rd,1);siteRender()}})}
+document.getElementById("rva").onclick=function(){site.reviews.push({name:"",t:{}});siteRender()};
+document.getElementById("shf").onchange=function(){var f=this.files[0];if(!f)return;var st=document.getElementById("cst");st.textContent="Загружаю…";
+ var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(900,im.width),h=Math.round(im.height*w/im.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var b64=c.toDataURL("image/jpeg",.85).split(",")[1],name="img/shots/"+Date.now()+".jpg";
+  api(name,{method:"PUT",body:JSON.stringify({message:"Add screenshot",content:b64,branch:cfg.branch})}).then(function(){site.shots.push({src:name,c:{}});st.textContent="Скриншот загружен. Добавьте подписи и нажмите «Сохранить контент».";siteRender()}).catch(function(e){st.textContent=e.message})};im.src=r.result};r.readAsDataURL(f)};
+document.getElementById("csv").onclick=function(){var st=document.getElementById("cst");st.textContent="Сохраняю…";
+ site.reviews=site.reviews.filter(function(r){return r.name||(r.t&&(r.t.ru||r.t.uk||r.t.en))});
+ var body={message:"Content: update from admin",content:enc(JSON.stringify(site,null,2)),branch:cfg.branch};if(siteSha)body.sha=siteSha;
+ api("_content/site.json",{method:"PUT",body:JSON.stringify(body)}).then(function(r){siteSha=r.content.sha;st.textContent="Сохранено. Сайт обновится через 1–2 минуты.";siteRender()}).catch(function(e){st.textContent=e.message})};
+function tab(t){["s","g","c"].forEach(function(k){var n={s:"stats",g:"guides",c:"content"}[k];document.getElementById("tab-"+n).hidden=k!==t;document.getElementById("tb"+k.toUpperCase()).className=k===t?"on":""});if(t==="c")siteLoad()}
+document.getElementById("tbS").onclick=function(){tab("s")};document.getElementById("tbG").onclick=function(){tab("g")};document.getElementById("tbC").onclick=function(){tab("c")};
 </script>
 </body></html>

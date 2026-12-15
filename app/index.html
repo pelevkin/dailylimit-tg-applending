@@ -2671,6 +2671,7 @@
           platform: String((tg && tg.platform) || 'web').toLowerCase().slice(0, 20),
           lang: String(getResolvedPreferredLang() || '').slice(0, 5)
         };
+        if (currentUser.displayTag) base.username = String(currentUser.displayTag).slice(0, 40);
         if (!seen) base.firstSeen = new Date();
         await setDoc(ref, base, { merge: true });
         try { localStorage.setItem(flag, '1'); } catch (e) {}
@@ -2678,6 +2679,19 @@
           if (document.visibilityState === 'visible') setDoc(ref, { lastSeen: new Date() }, { merge: true }).catch(() => {});
         }, 180000);
       } catch (e) { console.warn('presence', e && e.message); }
+    }
+
+
+    // Отметка «первое сохранение остатка» — для воронки в админке
+    async function markFirstSave() {
+      try {
+        if (!cloudApi || !currentUser) return;
+        const f = 'payday_firstsave_v1_' + currentUser.id;
+        if (localStorage.getItem(f)) return;
+        const { db, doc, setDoc } = cloudApi;
+        await setDoc(doc(db, 'users', String(currentUser.id)), { firstSave: new Date() }, { merge: true });
+        localStorage.setItem(f, '1');
+      } catch (e) {}
     }
 
     // Возвращает мои данные из общей комнаты в мою личную комнату (записи объединяются по датам)
@@ -2940,6 +2954,7 @@
       openSavedModal(dateVal, numBalance, isUpdate);
       triggerDirectLinkOnSave();
       track('entry_saved', { is_update: isUpdate ? 1 : 0 });
+      markFirstSave();
       track('ad_triggered');
       await persistState(state);
     });

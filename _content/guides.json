@@ -491,6 +491,158 @@
         ],
         "e": "This is exactly how the Daily Limit bot works: you enter one balance in the evening and it does the rest."
       }
+    },
+    {
+      "slug": "budget-for-two",
+      "date": "2026-12-09",
+      "ru": {
+        "t": "Бюджет на двоих: как вести общие расходы без ссор",
+        "d": "Как договориться о расходах в паре: общий лимит, личные деньги и еженедельная сверка.",
+        "l": "Общие деньги в паре — частая причина споров. Помогают простые договорённости, а не строгий контроль.",
+        "s": [
+          [
+            "Договоритесь об общих расходах",
+            "Определите, что платите вместе: жильё, продукты, коммунальные платежи. Остальное остаётся личным."
+          ],
+          [
+            "Заведите общий дневной лимит",
+            "Один ориентир на двоих проще, чем два отдельных бюджета. Рассчитайте его в <a href=\"{c}\">калькуляторе</a>."
+          ],
+          [
+            "Оставьте каждому личные деньги",
+            "Небольшая сумма, которую не нужно согласовывать, снижает напряжение."
+          ],
+          [
+            "Сверяйтесь раз в неделю",
+            "Пять минут раз в неделю лучше, чем разбор в конце месяца."
+          ]
+        ],
+        "e": "В боте Daily Limit есть режим «Для двоих»: оба видят один актуальный лимит на день."
+      },
+      "uk": {
+        "t": "Бюджет на двох: як вести спільні витрати без сварок",
+        "d": "Як домовитися про витрати в парі: спільний ліміт, особисті гроші та щотижнева звірка.",
+        "l": "Спільні гроші в парі — часта причина суперечок. Допомагають прості домовленості, а не суворий контроль.",
+        "s": [
+          [
+            "Домовтеся про спільні витрати",
+            "Визначте, що платите разом: житло, продукти, комунальні платежі. Решта лишається особистою."
+          ],
+          [
+            "Заведіть спільний денний ліміт",
+            "Один орієнтир на двох простіший за два окремі бюджети. Розрахуйте його в <a href=\"{c}\">калькуляторі</a>."
+          ],
+          [
+            "Залиште кожному особисті гроші",
+            "Невелика сума, яку не треба погоджувати, знижує напругу."
+          ],
+          [
+            "Звіряйтеся раз на тиждень",
+            "Пʼять хвилин раз на тиждень краще, ніж розбір наприкінці місяця."
+          ]
+        ],
+        "e": "У боті Daily Limit є режим «Для двох»: обоє бачать один актуальний ліміт на день."
+      },
+      "en": {
+        "t": "Budget for Two: How to Share Expenses Without Arguments",
+        "d": "How to agree on spending as a couple: a shared limit, personal money and a weekly check-in.",
+        "l": "Shared money is a common source of arguments in couples. Simple agreements help more than strict control.",
+        "s": [
+          [
+            "Agree on shared expenses",
+            "Decide what you pay together: housing, groceries, utilities. Everything else stays personal."
+          ],
+          [
+            "Set a shared daily limit",
+            "One target for two is simpler than two separate budgets. Work it out in the <a href=\"{c}\">calculator</a>."
+          ],
+          [
+            "Keep personal money for each",
+            "A small amount that needs no discussion reduces tension."
+          ],
+          [
+            "Check in weekly",
+            "Five minutes a week beats a review at the end of the month."
+          ]
+        ],
+        "e": "The Daily Limit bot has a “For two” mode: both of you see one up-to-date daily limit."
+      }
+    },
+    {
+      "slug": "subscriptions-eating-money",
+      "date": "2026-12-08",
+      "ru": {
+        "t": "Подписки, которые незаметно съедают деньги: как найти и отключить",
+        "d": "Как найти забытые подписки, оценить, какие нужны, и сократить расходы до зарплаты.",
+        "l": "Несколько небольших списаний в месяц незаметны, но вместе дают заметную сумму. Разберёмся, как навести порядок.",
+        "s": [
+          [
+            "Найдите все списания",
+            "Просмотрите выписку по картам за последние три месяца и выпишите повторяющиеся платежи."
+          ],
+          [
+            "Оцените, чем вы реально пользуетесь",
+            "Если сервис не открывали больше месяца, он, скорее всего, не нужен."
+          ],
+          [
+            "Отключите лишнее",
+            "Отмените подписки, которыми не пользуетесь, и поставьте напоминание перед датой списания."
+          ],
+          [
+            "Учитывайте подписки в резерве",
+            "Оставшиеся платежи вычтите до расчёта дневного лимита, чтобы они не съели повседневные деньги."
+          ]
+        ],
+        "e": "Пересматривайте подписки раз в квартал — это занимает десять минут."
+      },
+      "uk": {
+        "t": "Підписки, які непомітно з’їдають гроші: як знайти й вимкнути",
+        "d": "Як знайти забуті підписки, оцінити, які потрібні, і скоротити витрати до зарплати.",
+        "l": "Кілька невеликих списань на місяць непомітні, але разом дають помітну суму. Розберімося, як навести лад.",
+        "s": [
+          [
+            "Знайдіть усі списання",
+            "Перегляньте виписку по картках за останні три місяці й випишіть платежі, що повторюються."
+          ],
+          [
+            "Оцініть, чим ви справді користуєтеся",
+            "Якщо сервіс не відкривали понад місяць, він, імовірно, не потрібен."
+          ],
+          [
+            "Вимкніть зайве",
+            "Скасуйте підписки, якими не користуєтеся, і поставте нагадування перед датою списання."
+          ],
+          [
+            "Враховуйте підписки в резерві",
+            "Платежі, що лишилися, віднімайте до розрахунку денного ліміту, щоб вони не з’їли щоденні гроші."
+          ]
+        ],
+        "e": "Переглядайте підписки раз на квартал — це займає десять хвилин."
+      },
+      "en": {
+        "t": "Subscriptions That Quietly Eat Your Money: How to Find and Cancel Them",
+        "d": "How to find forgotten subscriptions, decide which to keep and cut spending before payday.",
+        "l": "A few small charges a month go unnoticed, but together they add up. Here is how to clean them up.",
+        "s": [
+          [
+            "Find every charge",
+            "Review your card statements for the last three months and list recurring payments."
+          ],
+          [
+            "Check what you actually use",
+            "If you have not opened a service in over a month, you probably do not need it."
+          ],
+          [
+            "Cancel the extras",
+            "Cancel unused subscriptions and set a reminder before each renewal date."
+          ],
+          [
+            "Count subscriptions in your reserve",
+            "Subtract upcoming payments before calculating your daily limit so they do not eat your everyday money."
+          ]
+        ],
+        "e": "Review your subscriptions once a quarter; it takes ten minutes."
+      }
     }
   ]
 }
